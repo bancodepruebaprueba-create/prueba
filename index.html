@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transporte Lavalle SRL - Control de Flota</title>
+<!-- Librerías para generar PDF y Excel (.xlsx) con estilos y colores -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root {
+  /* Paleta limpia / celular (Chofer y Taller) */
+  --bg-color: #0b0c0e;
+  --surface-color: #14161a;
+  --surface-elevated: #1c1f24;
+  --border-color: #2a2e36;
+  --border-subtle: #1f2228;
+  --text-color: #f3f4f6;
+  --text-muted: #9ca3af;
+
+  /* Acentos Transporte Lavalle SRL */
+  --brand-red: #c62828;
+  --brand-navy: #16224a;
+  --brand-blue-accent: #3b6cb7;
+  --movil-orange: #ff9800;
+
+  /* Urgencias (3 niveles) y estados */
+  --media: #eab308;
+  --alta: #f97316;
+  --urgente: #ef4444;
+  --confirmado: #22c55e;
+}
+
+/* Paleta moderna de escritorio activada automáticamente en Admin y Base de Datos */
+body.vista-moderna {
+  --bg-color: #0d1117;
+  --surface-color: #161c24;
+  --surface-elevated: #1e2631;
+  --border-color: #283241;
+  --border-subtle: #1f2733;
+  --text-color: #f0f4f8;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease;
+}
+
+/* Franja superior degradada rojo -> azul marino */
+.top-brand-bar {
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(90deg, #d62828 0%, #9b1b30 42%, #192550 82%, #0e1635 100%);
+}
+
+body.vista-moderna .top-brand-bar {
+  height: 6px;
+}
+
+header {
+  background-color: #111317;
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.vista-moderna header {
+  background-color: var(--surface-color);
+  border-bottom-color: var(--border-color);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-color);
+  flex-shrink: 0;
+}
+
+.brand-logo svg {
+  height: 42px;
+  width: auto;
+  display: block;
+  overflow: visible;
+}
+
+.nav-btns {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+body.vista-moderna .nav-btn {
+  background: var(--surface-elevated);
+}
+
+.nav-btn:hover {
+  color: var(--text-color);
+  border-color: #4b5563;
+}
+
+body.vista-moderna .nav-btn:hover {
+  border-color: #3f4f66;
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--brand-red) 0%, #991b1b 100%);
+  border-color: var(--brand-red);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(198, 40, 40, 0.35);
+}
+
+.nav-count {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px 50px;
+}
+
+.chofer-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.view-section { display: none; }
+.view-section.active { display: block; animation: fadeIn 0.2s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header {
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.section-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-header h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.section-subtitle {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 3px;
+}
+
+/* Botón circular "i" de información en Base de Datos */
+.btn-info-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--surface-elevated);
+  color: #93c5fd;
+  font-weight: 800;
+  font-style: italic;
+  font-family: Georgia, serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.btn-info-icon:hover {
+  border-color: var(--brand-blue-accent);
+  background: rgba(59, 108, 183, 0.24);
+  color: #ffffff;
+}
+
+/* Siempre 2 columnas para las duplas Unidad + Patente */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grid-2 > .form-group {
+  min-width: 0;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+  color: var(--text-color);
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  min-width: 0;
+}
+
+body.vista-moderna input,
+body.vista-moderna select,
+body.vista-moderna textarea {
+  background-color: var(--bg-color);
+}
+
+select {
+  text-overflow: ellipsis;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--brand-blue-accent);
+  box-shadow: 0 0 0 3px rgba(59, 108, 183, 0.2);
+}
+
+/* Bloque de múltiples fallas en Chofer (limpio, sin recuadro azul) */
+.fallas-wrapper {
+  margin: 14px 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.fallas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.fallas-header h3 {
+  font-size: 0.95rem;
+  color: var(--text-color);
+  font-weight: 700;
+}
+
+.falla-row {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.falla-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.falla-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.falla-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #d1d5db;
+}
+
+.falla-tag span {
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: none;
+}
+
+.btn-remove-falla {
+  background: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171;
+  font-size: 0.74rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-remove-falla:hover { background: rgba(239, 68, 68, 0.15); }
+
+.falla-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 10px;
+}
+
+.btn-add-falla {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 1px dashed var(--border-color);
+  color: #93c5fd;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.btn-add-falla:hover {
+  border-color: var(--brand-blue-accent);
+  background: rgba(59, 108, 183, 0.1);
+  color: #ffffff;
+}
+
+.btn-asistencia {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  border-radius: 9px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+  text-align: center;
+}
+
+.btn-asistencia.active {
+  background-color: var(--urgente);
+  border-color: var(--urgente);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--brand-red) 0%, #9b1c1c 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(198, 40, 40, 0.3);
+  transition: transform 0.15s, filter 0.2s;
+}
+
+.btn-submit:hover { filter: brightness(1.08); }
+.btn-submit:active { transform: scale(0.99); }
+
+/* Etiqueta naranja de Móvil */
+.movil-badge {
+  display: inline-block;
+  background-color: var(--movil-orange);
+  color: #0b0f14;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.movil-badge-empty {
+  display: inline-block;
+  background-color: rgba(148, 163, 184, 0.16);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.76rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.unidad-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.unidad-tipo {
+  font-weight: 700;
+  color: #ffffff;
+  font-size: 0.94rem;
+  line-height: 1.2;
+}
+
+.unidad-patente {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* Tarjetas Admin (modernas para PC) y Taller */
+.card {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+#admin-view .card {
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+#admin-view .card:hover {
+  border-color: #364459;
+}
+
+.card.asistencia-alert {
+  border-color: var(--urgente);
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.4);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card-title { font-size: 1.05rem; font-weight: 700; color: #ffffff; }
+.card-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 5px; }
+
+.pill-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-block;
+  letter-spacing: 0.02em;
+}
+
+/* 3 colores de Urgencia */
+.badge.media { background-color: var(--media); color: #111827; }
+.badge.alta { background-color: var(--alta); color: #111827; }
+.badge.urgente { background-color: var(--urgente); color: #ffffff; }
+
+.badge-reingreso {
+  background: rgba(59, 108, 183, 0.2);
+  border: 1px solid var(--brand-blue-accent);
+  color: #93c5fd;
+}
+
+.badge-confirmado {
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid var(--confirmado);
+  color: #86efac;
+}
+
+.badge-no-realizado {
+  background: rgba(249, 115, 22, 0.22);
+  border: 1px solid var(--alta);
+  color: #fdba74;
+}
+
+.badge-no-confirmado {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid var(--urgente);
+  color: #fca5a5;
+}
+
+.fallas-list-card {
+  background: var(--bg-color);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+
+.fallas-list-item {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.92rem;
+}
+
+.fallas-list-item:last-child { border-bottom: none; }
+.fallas-list-item strong { color: #e2e8f0; }
+.fallas-list-item span { color: var(--text-muted); font-size: 0.85rem; display: block; margin-top: 2px; }
+
+.card-info-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.btn-procesar {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--brand-blue-accent);
+  color: #dbeafe;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  width: 100%;
+  margin-top: 14px;
+  transition: 0.2s;
+}
+
+.btn-procesar:hover { background-color: var(--brand-blue-accent); color: #ffffff; }
+
+/* Selector visual de 3 urgencias en Admin */
+.urgencia-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.urg-btn {
+  padding: 11px 8px;
+  border-radius: 9px;
+  border: 2px solid var(--border-color);
+  background: var(--bg-color);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.urg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.urg-btn[data-urg="Media"].selected {
+  border-color: var(--media);
+  background: rgba(234, 179, 8, 0.18);
+  color: #fde047;
+}
+
+.urg-btn[data-urg="Alta"].selected {
+  border-color: var(--alta);
+  background: rgba(249, 115, 22, 0.2);
+  color: #fdba74;
+}
+
+.urg-btn[data-urg="Urgente"].selected {
+  border-color: var(--urgente);
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+/* Modales */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 13, 0.82);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 16px;
+}
+
+.modal-content {
+  background: var(--surface-color);
+  padding: 22px;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-title { font-size: 1.15rem; color: #ffffff; margin-bottom: 4px; }
+.modal-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; }
+
+.taller-falla-item {
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.taller-falla-item.sin-elegir {
+  border-color: rgba(249, 115, 22, 0.75);
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.taller-falla-text { flex: 1; min-width: 180px; }
+.taller-falla-text strong { display: block; font-size: 0.93rem; color: var(--text-color); }
+.taller-falla-text small { color: var(--text-muted); font-size: 0.8rem; }
+
+.estado-toggle { display: flex; gap: 6px; }
+
+.toggle-opt {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.toggle-opt:hover { border-color: #475569; color: #e2e8f0; }
+
+.toggle-opt.sel-si {
+  background: rgba(34, 197, 94, 0.22);
+  border-color: var(--confirmado);
+  color: #86efac;
+}
+
+.toggle-opt.sel-no {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: var(--alta);
+  color: #fdba74;
+}
+
+.resumen-cierre {
+  background: rgba(22, 34, 74, 0.5);
+  border: 1px solid rgba(59, 108, 183, 0.4);
+  border-radius: 9px;
+  padding: 11px 13px;
+  margin: 12px 0 16px;
+  font-size: 0.84rem;
+  color: #dbeafe;
+}
+
+.resumen-cierre.alerta-faltante {
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.45);
+  color: #fed7aa;
+}
+
+.btn-cancelar {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 10px;
+  margin-top: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-cancelar:hover { color: #ffffff; }
+
+/* Modal Info Colores */
+.info-group {
+  margin-bottom: 14px;
+}
+
+.info-group-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 7px;
+  font-size: 0.86rem;
+}
+
+.info-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* Tabla Base de Datos (diseño moderno de escritorio) */
+.db-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.db-actions, .db-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-excel {
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.1) !important;
+}
+.btn-excel:hover { background: rgba(34, 197, 94, 0.22) !important; color: #ffffff; }
+
+.btn-pdf {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+.btn-pdf:hover { background: rgba(239, 68, 68, 0.22) !important; color: #ffffff; }
+
+.filter-btn {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.filter-btn:hover {
+  color: var(--text-color);
+  border-color: #3f4f66;
+}
+
+.filter-btn.active {
+  background: var(--brand-navy);
+  border-color: var(--brand-blue-accent);
+  color: #ffffff;
+}
+
+.table-responsive {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+  -webkit-overflow-scrolling: touch;
+}
+
+table { width: 100%; border-collapse: collapse; min-width: 1020px; }
+
+th, td {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+
+th {
+  background-color: var(--surface-elevated);
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+th.th-movil { color: var(--movil-orange); }
+
+/* Fondos sutiles por estado de fila en Base de Datos */
+tr.row-confirmado td { background-color: rgba(34, 197, 94, 0.10); }
+tr.row-confirmado:hover td { background-color: rgba(34, 197, 94, 0.16); }
+
+tr.row-no-realizado td { background-color: rgba(249, 115, 22, 0.12); }
+tr.row-no-realizado:hover td { background-color: rgba(249, 115, 22, 0.19); }
+
+tr.row-no-confirmado td { background-color: rgba(239, 68, 68, 0.10); }
+tr.row-no-confirmado:hover td { background-color: rgba(239, 68, 68, 0.16); }
+
+.empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--text-muted);
+  background: var(--surface-color);
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1e293b;
+  border: 1px solid var(--confirmado);
+  color: #ffffff;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: none;
+  z-index: 2000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  max-width: 92vw;
+  text-align: center;
+}
+
+/* =========================================================
+   MODO CELULAR AUTOMÁTICO (pantallas <= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 12px 10px;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    justify-content: flex-start;
+  }
+
+  .brand-logo svg {
+    height: 30px;
+  }
+
+  /* Los 4 botones en una sola fila compacta */
+  .nav-btns {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .nav-btns .nav-btn {
+    flex: 1 1 auto;
+    padding: 7px 6px;
+    font-size: 0.74rem;
+    border-radius: 7px;
+    gap: 4px;
+  }
+
+  .nav-btns .nav-btn[data-view="base"] {
+    flex: 1.3 1 auto;
+  }
+
+  .nav-count {
+    font-size: 0.65rem;
+    padding: 1px 4px;
+    min-width: 15px;
+  }
+
+  .container {
+    padding: 14px 12px 34px;
+  }
+
+  .section-header {
+    margin-bottom: 12px;
+  }
+
+  .section-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.82rem;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .form-group {
+    margin-bottom: 11px;
+  }
+
+  label {
+    font-size: 0.78rem;
+    margin-bottom: 4px;
+  }
+
+  input, select, textarea {
+    padding: 10px 9px;
+    font-size: 0.88rem;
+    border-radius: 8px;
+  }
+
+  .falla-inputs {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .btn-add-falla {
+    padding: 9px;
+    font-size: 0.84rem;
+    margin-bottom: 12px;
+  }
+
+  .btn-asistencia {
+    padding: 11px 10px;
+    font-size: 0.86rem;
+    margin-bottom: 10px;
+  }
+
+  .btn-submit {
+    padding: 12px;
+    font-size: 0.94rem;
+  }
+
+  .db-actions {
+    width: 100%;
+  }
+
+  .db-actions .nav-btn {
+    flex: 1;
+    padding: 7px 8px;
+    font-size: 0.78rem;
+  }
+
+  .db-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="top-brand-bar"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-logo">
+      <!-- Logo vectorial Transporte Lavalle SRL -->
+      <svg viewBox="0 0 470 116" xmlns="http://www.w3.org/2000/svg" aria-label="Transporte Lavalle SRL">
+        <g fill="#ffffff" transform="translate(0, 2)">
+          <path d="M 41,25 C 62,14 96,4 106,12 C 115,19 102,43 80,62 C 95,42 99,24 91,19 C 82,14 61,20 41,25 Z"/>
+          <path d="M 27,59 C 16,74 16,91 29,94 C 44,97 64,84 78,70 C 60,81 42,88 32,84 C 24,80 24,70 27,59 Z"/>
+          <path d="M 48,27 C 32,16 14,16 12,27 C 10,36 17,48 27,58 C 19,46 18,34 24,29 C 30,24 39,25 48,27 Z"/>
+          <path d="M 35,73 C 52,85 83,104 97,94 C 106,87 100,72 86,61 C 94,72 95,82 88,86 C 78,91 55,81 35,73 Z"/>
+
+          <polygon points="39,30 74,30 71,38 58,38 50,65 41,65 49,38 37,38"/>
+          <polygon points="56,44 65,44 59,66 77,66 74,74 48,74"/>
+
+          <text x="128" y="48" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-style="italic" font-size="31" letter-spacing="1.2">TRANSPORTE</text>
+          <rect x="124" y="49" width="153" height="9"/>
+
+          <text x="124" y="95" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-style="italic" font-size="50" letter-spacing="1.2">LAVALLE</text>
+          <text x="366" y="95" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-style="italic" font-size="29" letter-spacing="0.8">SRL</text>
+          <rect x="122" y="95" width="316" height="10"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="nav-btns">
+      <button class="nav-btn active" data-view="chofer" onclick="cambiarVista('chofer')">Chofer</button>
+      <button class="nav-btn" data-view="admin" onclick="cambiarVista('admin')">
+        Admin <span class="nav-count" id="countAdmin">0</span>
+      </button>
+      <button class="nav-btn" data-view="taller" onclick="cambiarVista('taller')">
+        Taller <span class="nav-count" id="countTaller">0</span>
+      </button>
+      <button class="nav-btn" data-view="base" onclick="cambiarVista('base')">Base de datos</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ETAPA 1: CHOFER (OPTIMIZADO PARA CELULAR) -->
+  <div id="chofer-view" class="view-section active">
+    <div class="chofer-wrap">
+      <div class="section-header">
+        <div>
+          <h2>Reporte de Chofer</h2>
+        </div>
+      </div>
+
+      <form id="formChofer">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Unidad Motora</label>
+            <select id="tipoMotora" onchange="cargarPatentes('tipoMotora', 'patenteMotora')" required>
+              <option value="" disabled selected>Seleccionar...</option>
+              <option value="Chasis">Chasis</option>
+              <option value="Tractor">Tractor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Móvil / Patente Motora</label>
+            <select id="patenteMotora" required>
+              <option value="" disabled selected>Primero elija unidad</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Unidad Remolcada</label>
+            <select id="tipoRemolcada" onchange="cargarPatentes('tipoRemolcada', 'patenteRemolcada')" required>
+              <option value="" disabled selected>Seleccionar...</option>
+              <option value="Ninguna">Ninguna</option>
+              <option value="Acoplado">Acoplado</option>
+              <option value="Semi">Semi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Móvil / Patente Remolcada</label>
+            <select id="patenteRemolcada" required>
+              <option value="" disabled selected>Primero elija unidad</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MÚLTIPLES FALLAS (2 iniciales + botón para sumar más) -->
+        <div class="fallas-wrapper">
+          <div class="fallas-header">
+            <h3>Fallas detectadas</h3>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Completá al menos la #1</span>
+          </div>
+
+          <div id="contenedorFallas"></div>
+
+          <button type="button" class="btn-add-falla" onclick="agregarBloqueFalla()">
+            + Agregar otra falla
+          </button>
+        </div>
+
+        <button type="button" id="btnAsistencia" class="btn-asistencia" onclick="toggleAsistencia()">
+          🚨 NECESITO ASISTENCIA EN EL LUGAR
+        </button>
+
+        <button type="submit" class="btn-submit" id="btnChofer">ENVIAR REPORTE</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ETAPA 2: ADMINISTRATIVO (MODERNO PARA ESCRITORIO) -->
+  <div id="admin-view" class="view-section">
+    <div class="section-header">
+      <div>
+        <h2>Panel Administrativo</h2>
+        <p class="section-subtitle">Reportes nuevos y reingresos de taller pendientes de clasificar.</p>
+      </div>
+    </div>
+    <div id="listaAdmin"></div>
+  </div>
+
+  <!-- ETAPA 3: TALLER -->
+  <div id="taller-view" class="view-section">
+    <div class="section-header">
+      <div>
+        <h2>Panel de Taller</h2>
+        <p class="section-subtitle">Indicá qué trabajos se realizaron y cuáles no. Los pendientes volverán automáticamente a Administración.</p>
+      </div>
+    </div>
+    <div id="listaTaller"></div>
+  </div>
+
+  <!-- ETAPA 4: BASE DE DATOS (MODERNO PARA ESCRITORIO + BOTÓN i) -->
+  <div id="base-view" class="view-section">
+    <div class="section-header">
+      <div>
+        <div class="section-header-title-row">
+          <h2>Base de Datos General</h2>
+          <button type="button" class="btn-info-icon" onclick="abrirModalInfo()" title="Significado de los colores" aria-label="Significado de los colores">i</button>
+        </div>
+        <p class="section-subtitle">Historial completo con estado visual por color de fila y número de móvil.</p>
+      </div>
+    </div>
+
+    <div class="db-toolbar">
+      <div class="db-actions">
+        <button class="nav-btn btn-pdf" onclick="descargarPDF()">📄 Exportar PDF</button>
+        <button class="nav-btn btn-excel" onclick="descargarExcel()">📊 Exportar Excel</button>
+        <button class="nav-btn" style="color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);" onclick="limpiarBaseDatos()">🗑 Limpiar Base</button>
+      </div>
+
+      <div class="db-filters">
+        <button class="filter-btn active" onclick="setFiltroBD('todos', this)">Todos</button>
+        <button class="filter-btn" onclick="setFiltroBD('Confirmado', this)">Realizados</button>
+        <button class="filter-btn" onclick="setFiltroBD('No realizado', this)">No realizados</button>
+        <button class="filter-btn" onclick="setFiltroBD('No confirmado', this)">No confirmados</button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha / Hora</th>
+            <th>Etapa</th>
+            <th class="th-movil">U. Motora (Móvil)</th>
+            <th class="th-movil">U. Remolcada (Móvil)</th>
+            <th>Fallas y Detalle</th>
+            <th>Llegada Taller</th>
+            <th>Urgencia</th>
+            <th>Estado Trabajo</th>
+          </tr>
+        </thead>
+        <tbody id="bodyTablaBase"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL INFO COLORES (BASE DE DATOS) -->
+<div class="modal" id="modalInfoColores" onclick="if(event.target === this) cerrarModal('modalInfoColores')">
+  <div class="modal-content">
+    <h3 class="modal-title">Referencia de Colores</h3>
+    <p class="modal-sub">Guía rápida para interpretar las filas, urgencias y etiquetas de la Base de Datos.</p>
+
+    <div class="info-group">
+      <div class="info-group-title">Color de fila (Estado del trabajo)</div>
+      <div class="info-row">
+        <span class="info-swatch" style="background: rgba(34,197,94,0.45); border: 1px solid #22c55e;"></span>
+        <div><strong>Verde — Realizado (Confirmado):</strong> El taller completó la reparación y cerró el trabajo.</div>
+      </div>
+      <div class="info-row">
+        <span class="info-swatch" style="background: rgba(249,115,22,0.45); border: 1px solid #f97316;"></span>
+        <div><strong>Naranja — No realizado en taller:</strong> La falla quedó pendiente en esa visita y se generó un reingreso automático a Administración.</div>
+      </div>
+      <div class="info-row">
+        <span class="info-swatch" style="background: rgba(239,68,68,0.45); border: 1px solid #ef4444;"></span>
+        <div><strong>Rojo — No confirmado (en curso):</strong> Reporte activo en Administración o en Taller esperando cierre.</div>
+      </div>
+    </div>
+
+    <div class="info-group">
+      <div class="info-group-title">Niveles de Urgencia</div>
+      <div class="info-row">
+        <span class="badge media">Media</span>
+        <div>Reparación programable sin riesgo inmediato.</div>
+      </div>
+      <div class="info-row">
+        <span class="badge alta">Alta</span>
+        <div>Requiere atención prioritaria en el próximo ingreso a taller.</div>
+      </div>
+      <div class="info-row">
+        <span class="badge urgente">Urgente</span>
+        <div>Atención inmediata o unidad con riesgo operativo.</div>
+      </div>
+    </div>
+
+    <div class="info-group" style="margin-bottom: 6px;">
+      <div class="info-group-title">Identificación de Unidad</div>
+      <div class="info-row">
+        <span class="movil-badge">Móvil #</span>
+        <div>Número interno asignado automáticamente según la patente seleccionada.</div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-submit" style="margin-top: 10px;" onclick="cerrarModal('modalInfoColores')">ENTENDIDO</button>
+  </div>
+</div>
+
+<!-- MODAL ADMINISTRATIVO -->
+<div class="modal" id="modalAdmin">
+  <div class="modal-content">
+    <h3 class="modal-title">Clasificar y Programar Taller</h3>
+    <p class="modal-sub" id="adminModalInfo"></p>
+    <form id="formAdmin">
+      <input type="hidden" id="adminIdReporte">
+      <input type="hidden" id="adminUrgencia" value="Media">
+
+      <div class="form-group">
+        <label>Nivel de Urgencia</label>
+        <div class="urgencia-selector">
+          <button type="button" class="urg-btn selected" data-urg="Media" onclick="seleccionarUrgencia('Media')">
+            <span class="urg-dot" style="background: var(--media);"></span> Media
+          </button>
+          <button type="button" class="urg-btn" data-urg="Alta" onclick="seleccionarUrgencia('Alta')">
+            <span class="urg-dot" style="background: var(--alta);"></span> Alta
+          </button>
+          <button type="button" class="urg-btn" data-urg="Urgente" onclick="seleccionarUrgencia('Urgente')">
+            <span class="urg-dot" style="background: var(--urgente);"></span> Urgente
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Día y Horario de Llegada Aprox.</label>
+        <input type="datetime-local" id="adminLlegada" required>
+      </div>
+      <button type="submit" class="btn-submit">ENVIAR AL TALLER</button>
+      <button type="button" class="btn-cancelar" onclick="cerrarModal('modalAdmin')">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL TALLER (SIN OPCIÓN PRESELECCIONADA) -->
+<div class="modal" id="modalTaller">
+  <div class="modal-content">
+    <h3 class="modal-title">Confirmar Trabajos del Camión</h3>
+    <p class="modal-sub" id="tallerModalInfo"></p>
+
+    <form id="formTaller">
+      <input type="hidden" id="tallerIdReporte">
+
+      <div class="form-group">
+        <label>Elegí Realizado o No realizado para cada falla:</label>
+        <div id="tallerListaFallas"></div>
+      </div>
+
+      <div class="resumen-cierre" id="resumenCierreTaller"></div>
+
+      <div class="form-group">
+        <label>Fecha de Entrega / Cierre</label>
+        <input type="date" id="tallerFecha" required>
+      </div>
+
+      <div class="form-group">
+        <label>Observaciones del Mecánico</label>
+        <textarea id="tallerObs" rows="3" required placeholder="Indicá qué se reparó y el motivo de lo que quedó pendiente..."></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit">CONFIRMAR Y ACTUALIZAR</button>
+      <button type="button" class="btn-cancelar" onclick="cerrarModal('modalTaller')">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg">✅ Guardado correctamente</div>
+
+<script>
+const STORAGE_KEY = 'tl_flota_v5';
+
+// Contraseñas (insensibles a mayúsculas/minúsculas)
+const PASSWORDS = {
+  admin: 'transporte25',
+  taller: 'trans2005',
+  base: 'trans2026$'
+};
+
+let adminAuth = false;
+let tallerAuth = false;
+let baseAuth = false;
+let requiereAsistencia = false;
+let filtroBD = 'todos';
+let seleccionTaller = {}; // { idx: null | 'si' | 'no' }
+
+// Asignación completa Patente -> Número de Móvil (64 unidades)
+const codigosUnidades = {
+  // TRACTORES (24)
+  "AA 253 EE": "25",
+  "AA 444 GC": "24",
+  "AA 717 LC": "1",
+  "AA 717 LE": "6",
+  "AA 816 XF": "22",
+  "AB 110 AN": "20",
+  "AB 311 EN": "4",
+  "AB 506 ZI": "5",
+  "AC 222 HZ": "26",
+  "AC 222 IA": "2",
+  "AC 222 JJ": "28",
+  "AC 222 JL": "27",
+  "AC 307 OO": "30",
+  "AC 307 OT": "31",
+  "AD 020 RU": "23",
+  "AE 303 MG": "29",
+  "AF 128 JO": "3",
+  "AG 370 XU": "10",
+  "AG 836 ZD": "15",
+  "AG 836 ZQ": "32",
+  "AG 978 TM": "13",
+  "LXS 318": "11",
+  "LXS 320": "8",
+  "OCL 757": "19",
+
+  // CHASIS (8)
+  "AF 872 QO": "42",
+  "KTE 646": "17",
+  "KWF 218": "18",
+  "NPK 658": "41",
+  "NQN 872": "9",
+  "OYA 217": "16",
+  "PJG 557": "14",
+  "PMM 052": "21",
+
+  // SEMIS (26)
+  "AA 032 EB": "31",
+  "AA 314 ZH": "30",
+  "AB 372 UY": "23",
+  "AC 124 CX": "1",
+  "AC 402 IE": "8",
+  "AC 402 IZ": "6",
+  "AD 319 JW": "19",
+  "AD 497 HM": "25",
+  "AE 341 HK": "22",
+  "AE 341 HL": "20",
+  "AE 837 RI": "4",
+  "AE 837 SD": "5",
+  "AF 161 IW": "3",
+  "AF 510 XL": "10",
+  "AF 621 VO": "11",
+  "AG 986 QD": "13",
+  "AG 986 QE": "32",
+  "AG 986 QF": "15",
+  "AH 565 WT": "12",
+  "AH 624 EQ": "33",
+  "KVS 261": "27",
+  "KWF 184": "7",
+  "LHA 427": "24",
+  "LHA 429": "26",
+  "LHA 432": "29",
+  "NBG 333": "2",
+
+  // ACOPLADOS (6)
+  "AC 799 PG": "16",
+  "JDZ 956": "14",
+  "KVN 099": "18",
+  "KVN 100": "17",
+  "KYO 503": "9",
+  "LSW 930": "21"
+};
+
+const patentes = {
+  'Tractor': ['AA 253 EE', 'AA 444 GC', 'AA 717 LC', 'AA 717 LE', 'AA 816 XF', 'AB 110 AN', 'AB 311 EN', 'AB 506 ZI', 'AC 222 HZ', 'AC 222 IA', 'AC 222 JJ', 'AC 222 JL', 'AC 307 OO', 'AC 307 OT', 'AD 020 RU', 'AE 303 MG', 'AF 128 JO', 'AG 370 XU', 'AG 836 ZD', 'AG 836 ZQ', 'AG 978 TM', 'LXS 318', 'LXS 320', 'OCL 757'],
+  'Chasis': ['AF 872 QO', 'KTE 646', 'KWF 218', 'NPK 658', 'NQN 872', 'OYA 217', 'PJG 557', 'PMM 052'],
+  'Semi': ['AA 032 EB', 'AA 314 ZH', 'AB 372 UY', 'AC 124 CX', 'AC 402 IE', 'AC 402 IZ', 'AD 319 JW', 'AD 497 HM', 'AE 341 HK', 'AE 341 HL', 'AE 837 RI', 'AE 837 SD', 'AF 161 IW', 'AF 510 XL', 'AF 621 VO', 'AG 986 QD', 'AG 986 QE', 'AG 986 QF', 'AH 565 WT', 'AH 624 EQ', 'KVS 261', 'KWF 184', 'LHA 427', 'LHA 429', 'LHA 432', 'NBG 333'],
+  'Acoplado': ['AC 799 PG', 'JDZ 956', 'KVN 099', 'KVN 100', 'KYO 503', 'LSW 930']
+};
+
+const listaFallasOpciones = [
+  "Problema de temperatura",
+  "Problema de caja",
+  "Problema de diferencial",
+  "Problema de frenos",
+  "Problema de luces",
+  "Problema de direccion",
+  "Problema de tren delantero",
+  "Problema de elasticos",
+  "Problema de alta y baja",
+  "Problema de presion de aceite",
+  "Problema de bomba inyectora",
+  "Problema de bateria",
+  "Problema de combustible",
+  "Problema de compresor de aire",
+  "Problema de sistema de transmision",
+  "Problema de motor",
+  "Problema de refrigeracion de motor",
+  "Problema de cubiertas",
+  "Falla electrica"
+];
+
+function obtenerReportes() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+
+function guardarReportes(lista) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+  actualizarContadores();
+}
+
+function getHoraArgentina() {
+  const partes = new Intl.DateTimeFormat('es-AR', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(new Date());
+  const get = t => partes.find(p => p.type === t)?.value || '00';
+  return `${get('day')}/${get('month')}/${get('year')} ${get('hour')}:${get('minute')}`;
+}
+
+function obtenerFechaMinima(fechaRep) {
+  if (!fechaRep) return '';
+  const limpia = fechaRep.replace(',', '').trim();
+  const [fPart, hPart = '00:00'] = limpia.split(' ');
+  const [d, m, y] = fPart.split('/');
+  if (!d || !m || !y) return '';
+  return `${y}-${m}-${d}T${hPart.slice(0, 5)}`;
+}
+
+function formatearLlegada(llegada) {
+  if (!llegada) return 'Pendiente';
+  if (llegada.includes('T')) {
+    const [f, h] = llegada.split('T');
+    const [y, m, d] = f.split('-');
+    return `${d}/${m}/${y} ${h} hs`;
+  }
+  return llegada;
+}
+
+function formatearFechaCorta(fechaIso) {
+  if (!fechaIso) return '';
+  const partes = fechaIso.split('-');
+  if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  return fechaIso;
+}
+
+// Helpers de Móvil
+function obtenerNumeroMovil(patente) {
+  if (!patente || patente === 'Ninguna') return '';
+  return codigosUnidades[patente] || '';
+}
+
+function formatearOpcionPatente(patente) {
+  if (!patente || patente === 'Ninguna') return 'Ninguna';
+  const num = obtenerNumeroMovil(patente);
+  return num ? `Móvil #${num} - ${patente}` : patente;
+}
+
+function formatearUnidadTexto(tipo, patente) {
+  if (!tipo || tipo === 'Ninguna' || !patente || patente === 'Ninguna') return 'Ninguna';
+  const num = obtenerNumeroMovil(patente);
+  return num ? `${tipo} — ${patente} (Móvil #${num})` : `${tipo} — ${patente}`;
+}
+
+function renderUnidadCeldaBD(tipo, patente) {
+  if (!tipo || tipo === 'Ninguna' || !patente || patente === 'Ninguna') {
+    return `<span style="color:var(--text-muted);">Ninguna</span>`;
+  }
+  const num = obtenerNumeroMovil(patente);
+  const badge = num
+    ? `<span class="movil-badge">Móvil #${escaparHTML(num)}</span>`
+    : `<span class="movil-badge-empty">Sin móvil</span>`;
+  return `
+    <div class="unidad-cell">
+      <span class="unidad-tipo">${escaparHTML(tipo)}</span>
+      <span class="unidad-patente">${escaparHTML(patente)}</span>
+      ${badge}
+    </div>
+  `;
+}
+
+function renderUnidadTituloTarjeta(tipo, patente) {
+  const num = obtenerNumeroMovil(patente);
+  const badge = num ? `<span class="movil-badge">Móvil #${escaparHTML(num)}</span>` : '';
+  return `<span class="card-title">${escaparHTML(tipo)} ${escaparHTML(patente)}</span> ${badge}`;
+}
+
+function escaparHTML(str) {
+  return (str || '').toString()
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function mostrarToast(texto = '✅ Acción realizada correctamente') {
+  const t = document.getElementById('toastMsg');
+  t.textContent = texto;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.style.display = 'none', 3200);
+}
+
+// --- BLOQUES DINÁMICOS DE FALLAS (CHOFER: solo Falla #1 y Falla #2 iniciales) ---
+function inicializarBloquesFallas() {
+  const cont = document.getElementById('contenedorFallas');
+  cont.innerHTML = '';
+  agregarBloqueFalla(true);
+  agregarBloqueFalla(false);
+}
+
+function agregarBloqueFalla(esObligatoria = false) {
+  const cont = document.getElementById('contenedorFallas');
+  const num = cont.children.length + 1;
+  const div = document.createElement('div');
+  div.className = 'falla-row';
+
+  const opcionesHTML = listaFallasOpciones
+    .map(op => `<option value="${op}">${op}</option>`)
+    .join('');
+
+  div.innerHTML = `
+    <div class="falla-row-top">
+      <span class="falla-tag">Falla #${num} <span>${esObligatoria ? '(Obligatoria)' : '(Opcional)'}</span></span>
+      ${!esObligatoria ? `<button type="button" class="btn-remove-falla" onclick="quitarBloqueFalla(this)">✕ Quitar</button>` : ''}
+    </div>
+    <div class="falla-inputs">
+      <select class="select-falla" ${esObligatoria ? 'required' : ''}>
+        <option value="" selected>${esObligatoria ? 'Seleccione el problema...' : 'Sin falla en este espacio...'}</option>
+        ${opcionesHTML}
+      </select>
+      <input type="text" class="input-detalle-falla" placeholder="Observación de este problema (opcional)...">
+    </div>
+  `;
+  cont.appendChild(div);
+}
+
+function quitarBloqueFalla(btn) {
+  btn.closest('.falla-row').remove();
+  document.querySelectorAll('#contenedorFallas .falla-row').forEach((row, idx) => {
+    const tag = row.querySelector('.falla-tag');
+    tag.innerHTML = `Falla #${idx + 1} <span>${idx === 0 ? '(Obligatoria)' : '(Opcional)'}</span>`;
+  });
+}
+
+function cargarPatentes(idTipo, idPatente) {
+  const tipo = document.getElementById(idTipo).value;
+  const selectPatente = document.getElementById(idPatente);
+  selectPatente.innerHTML = '<option value="" disabled selected>Seleccione patente...</option>';
+  if (tipo === 'Ninguna' || tipo === '') {
+    selectPatente.innerHTML = '<option value="Ninguna">Ninguna</option>';
+    return;
+  }
+  patentes[tipo].forEach(pat => {
+    selectPatente.innerHTML += `<option value="${pat}">${formatearOpcionPatente(pat)}</option>`;
+  });
+}
+
+function toggleAsistencia() {
+  requiereAsistencia = !requiereAsistencia;
+  const btn = document.getElementById('btnAsistencia');
+  btn.classList.toggle('active', requiereAsistencia);
+  btn.textContent = requiereAsistencia
+    ? '🚨 ASISTENCIA EN EL LUGAR SOLICITADA'
+    : '🚨 NECESITO ASISTENCIA EN EL LUGAR';
+}
+
+function abrirModalInfo() {
+  document.getElementById('modalInfoColores').style.display = 'flex';
+}
+
+// --- NAVEGACIÓN Y CONTRASEÑAS ---
+function cambiarVista(vista) {
+  if (vista === 'admin' && !adminAuth) {
+    const pass = prompt('Ingrese contraseña de Administración:');
+    if (pass && pass.trim().toLowerCase() === PASSWORDS.admin) adminAuth = true;
+    else { alert('Contraseña incorrecta.'); return; }
+  }
+  if (vista === 'taller' && !tallerAuth) {
+    const pass = prompt('Ingrese contraseña de Taller:');
+    if (pass && pass.trim().toLowerCase() === PASSWORDS.taller) tallerAuth = true;
+    else { alert('Contraseña incorrecta.'); return; }
+  }
+  if (vista === 'base' && !baseAuth) {
+    const pass = prompt('Ingrese contraseña de Base de datos:');
+    if (pass && pass.trim().toLowerCase() === PASSWORDS.base) baseAuth = true;
+    else { alert('Contraseña incorrecta.'); return; }
+  }
+
+  // Activa estilo moderno de escritorio en Admin y Base de Datos
+  document.body.classList.toggle('vista-moderna', vista === 'admin' || vista === 'base');
+
+  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn[data-view]').forEach(el => el.classList.remove('active'));
+  document.getElementById(vista + '-view').classList.add('active');
+  const activeBtn = document.querySelector(`.nav-btn[data-view="${vista}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  if (vista !== 'chofer') renderizarTodo();
+}
+
+// --- ENVÍO CHOFER ---
+document.getElementById('formChofer').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const fallasCargadas = [];
+  document.querySelectorAll('#contenedorFallas .falla-row').forEach(row => {
+    const tipo = row.querySelector('.select-falla').value;
+    const detalle = row.querySelector('.input-detalle-falla').value.trim();
+    if (tipo) fallasCargadas.push({ tipo, detalle });
+  });
+
+  if (fallasCargadas.length === 0) {
+    alert('Por favor seleccioná al menos una falla.');
+    return;
+  }
+
+  const nuevo = {
+    id: 'REP-' + Date.now(),
+    fecha: getHoraArgentina(),
+    etapa: 'Administración',
+    esReingreso: false,
+    motora: document.getElementById('tipoMotora').value,
+    pat_motora: document.getElementById('patenteMotora').value,
+    remolcada: document.getElementById('tipoRemolcada').value,
+    pat_remolcada: document.getElementById('patenteRemolcada').value,
+    fallas: fallasCargadas,
+    descripcion: '',
+    asistencia: requiereAsistencia,
+    urgencia: '',
+    llegada: '',
+    fecha_entrega: '',
+    estado_trabajo: 'No confirmado',
+    observaciones: ''
+  };
+
+  const reportes = obtenerReportes();
+  reportes.push(nuevo);
+  guardarReportes(reportes);
+
+  this.reset();
+  document.getElementById('patenteMotora').innerHTML = '<option value="" disabled selected>Primero elija unidad</option>';
+  document.getElementById('patenteRemolcada').innerHTML = '<option value="" disabled selected>Primero elija unidad</option>';
+  inicializarBloquesFallas();
+  requiereAsistencia = false;
+  const btnA = document.getElementById('btnAsistencia');
+  btnA.classList.remove('active');
+  btnA.textContent = '🚨 NECESITO ASISTENCIA EN EL LUGAR';
+
+  mostrarToast(`✅ Reporte enviado con ${fallasCargadas.length} falla(s)`);
+});
+
+// --- RENDERIZADO ---
+function normalizarEstado(est) {
+  if (est === 'Confirmado' || est === 'No realizado') return est;
+  return 'No confirmado';
+}
+
+function actualizarContadores() {
+  const reportes = obtenerReportes();
+  document.getElementById('countAdmin').textContent = reportes.filter(r => r.etapa === 'Administración').length;
+  document.getElementById('countTaller').textContent = reportes.filter(r => r.etapa === 'Taller').length;
+}
+
+function obtenerRegistrosFiltradosBD() {
+  const ordenados = [...obtenerReportes()].reverse();
+  return ordenados.filter(rep => {
+    const est = normalizarEstado(rep.estado_trabajo);
+    return filtroBD === 'todos' || est === filtroBD;
+  });
+}
+
+function renderizarTodo() {
+  const reportes = obtenerReportes();
+  actualizarContadores();
+
+  const lAdmin = document.getElementById('listaAdmin');
+  const lTaller = document.getElementById('listaTaller');
+  const tbodyBase = document.getElementById('bodyTablaBase');
+
+  lAdmin.innerHTML = '';
+  lTaller.innerHTML = '';
+  tbodyBase.innerHTML = '';
+
+  const ordenados = [...reportes].reverse();
+  let adminCount = 0;
+  let tallerCount = 0;
+  let baseCount = 0;
+
+  ordenados.forEach(rep => {
+    const llegadaFmt = formatearLlegada(rep.llegada);
+
+    const tituloHTML = `
+      <div class="card-title-row">
+        ${renderUnidadTituloTarjeta(rep.motora, rep.pat_motora)}
+        ${rep.remolcada !== 'Ninguna'
+          ? `<span style="color:var(--text-muted); font-weight:700;">+</span> ${renderUnidadTituloTarjeta(rep.remolcada, rep.pat_remolcada)}`
+          : ''}
+      </div>
+    `;
+
+    const fallasHTML = (rep.fallas || []).map((f, i) => `
+      <div class="fallas-list-item">
+        <strong>${i + 1}. ${escaparHTML(f.tipo)}</strong>
+        ${f.detalle ? `<span>${escaparHTML(f.detalle)}</span>` : ''}
+      </div>
+    `).join('');
+
+    if (rep.etapa === 'Administración') {
+      adminCount++;
+      lAdmin.innerHTML += `
+        <div class="card ${rep.asistencia ? 'asistencia-alert' : ''}">
+          <div class="card-top">
+            <div>
+              ${tituloHTML}
+              <div class="card-meta">🕒 Enviado: ${escaparHTML(rep.fecha)} • ${rep.fallas.length} falla(s)</div>
+            </div>
+            <div class="pill-row">
+              ${rep.esReingreso ? `<span class="badge badge-reingreso">↩ Reingreso de Taller</span>` : ''}
+              ${rep.asistencia ? `<span class="badge urgente">🚨 Asistencia en el lugar</span>` : ''}
+            </div>
+          </div>
+          <div class="fallas-list-card">${fallasHTML}</div>
+          ${rep.descripcion ? `<p style="font-size:0.88rem; color:var(--text-muted); margin-top:8px;"><strong>Nota:</strong> ${escaparHTML(rep.descripcion)}</p>` : ''}
+          <button class="btn-procesar" onclick="abrirAdmin('${rep.id}')">Asignar Urgencia y Horario</button>
+        </div>
+      `;
+    }
+
+    if (rep.etapa === 'Taller') {
+      tallerCount++;
+      const badgeClass = (rep.urgencia || 'media').toLowerCase();
+      lTaller.innerHTML += `
+        <div class="card ${rep.asistencia ? 'asistencia-alert' : ''}">
+          <div class="card-top">
+            <div>
+              ${tituloHTML}
+              <div class="card-meta">🕒 Reportado: ${escaparHTML(rep.fecha)} • ${rep.fallas.length} trabajo(s)</div>
+            </div>
+            <div class="pill-row">
+              ${rep.esReingreso ? `<span class="badge badge-reingreso">↩ Reingreso</span>` : ''}
+              <span class="badge ${badgeClass}">${escaparHTML(rep.urgencia)}</span>
+            </div>
+          </div>
+          <div class="fallas-list-card">${fallasHTML}</div>
+          ${rep.descripcion ? `<p style="font-size:0.88rem; color:var(--text-muted); margin-top:6px;"><strong>Nota:</strong> ${escaparHTML(rep.descripcion)}</p>` : ''}
+          <div class="card-info-bar">
+            <span>📅 <strong>Llegada programada:</strong> ${escaparHTML(llegadaFmt)}</span>
+            ${rep.asistencia ? `<span style="color:#fca5a5; font-weight:700;">🚨 Requiere asistencia en el lugar</span>` : ''}
+          </div>
+          <button class="btn-procesar" onclick="abrirTaller('${rep.id}')">Confirmar Trabajos</button>
+        </div>
+      `;
+    }
+
+    const estadoTrabajo = normalizarEstado(rep.estado_trabajo);
+    if (filtroBD === 'todos' || estadoTrabajo === filtroBD) {
+      baseCount++;
+      let rowClass = 'row-no-confirmado';
+      let estadoBadge = `<span class="badge badge-no-confirmado">• No confirmado</span>`;
+
+      if (estadoTrabajo === 'Confirmado') {
+        rowClass = 'row-confirmado';
+        estadoBadge = `<span class="badge badge-confirmado">✔ Confirmado</span>`;
+      } else if (estadoTrabajo === 'No realizado') {
+        rowClass = 'row-no-realizado';
+        estadoBadge = `<span class="badge badge-no-realizado">✕ No realizado</span>`;
+      }
+
+      const fallasResumen = (rep.fallas || [])
+        .map(f => `• <strong>${escaparHTML(f.tipo)}</strong>${f.detalle ? ` <span style="color:var(--text-muted)">(${escaparHTML(f.detalle)})</span>` : ''}`)
+        .join('<br>');
+
+      tbodyBase.innerHTML += `
+        <tr class="${rowClass}">
+          <td style="white-space:nowrap;">${escaparHTML(rep.fecha)}</td>
+          <td>
+            <strong>${escaparHTML(rep.etapa)}</strong>
+            ${rep.esReingreso ? '<br><small style="color:#93c5fd;">Reingreso</small>' : ''}
+          </td>
+          <td>${renderUnidadCeldaBD(rep.motora, rep.pat_motora)}</td>
+          <td>${renderUnidadCeldaBD(rep.remolcada, rep.pat_remolcada)}</td>
+          <td>
+            ${rep.asistencia ? '<span style="color:#fca5a5; font-weight:700; font-size:0.78rem;">🚨 ASISTENCIA EN EL LUGAR</span><br>' : ''}
+            ${fallasResumen}
+            ${rep.descripcion ? `<div style="color:var(--text-muted); font-size:0.8rem; margin-top:4px;">${escaparHTML(rep.descripcion)}</div>` : ''}
+          </td>
+          <td style="white-space:nowrap;">${escaparHTML(llegadaFmt)}</td>
+          <td>${rep.urgencia ? `<span class="badge ${rep.urgencia.toLowerCase()}">${escaparHTML(rep.urgencia)}</span>` : '-'}</td>
+          <td>
+            ${estadoBadge}
+            ${rep.fecha_entrega ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">Entrega: ${escaparHTML(formatearFechaCorta(rep.fecha_entrega))}</div>` : ''}
+            ${rep.observaciones ? `<div style="font-size:0.8rem; color:#cbd5e1; margin-top:3px;">${escaparHTML(rep.observaciones)}</div>` : ''}
+          </td>
+        </tr>
+      `;
+    }
+  });
+
+  if (adminCount === 0) lAdmin.innerHTML = '<div class="empty-state">No hay reportes pendientes en Administración.</div>';
+  if (tallerCount === 0) lTaller.innerHTML = '<div class="empty-state">No hay unidades pendientes en Taller.</div>';
+  if (baseCount === 0) tbodyBase.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--text-muted);">No hay registros en la base de datos.</td></tr>';
+}
+
+function setFiltroBD(filtro, btn) {
+  filtroBD = filtro;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderizarTodo();
+}
+
+// --- MODAL ADMIN (3 NIVELES DE URGENCIA) ---
+function seleccionarUrgencia(nivel) {
+  document.getElementById('adminUrgencia').value = nivel;
+  document.querySelectorAll('.urg-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.urg === nivel);
+  });
+}
+
+function abrirAdmin(id) {
+  const rep = obtenerReportes().find(r => r.id === id);
+  if (!rep) return;
+  document.getElementById('adminIdReporte').value = id;
+  document.getElementById('adminModalInfo').textContent =
+    `${formatearUnidadTexto(rep.motora, rep.pat_motora)} — ${rep.fallas.length} falla(s) reportada(s)`;
+  seleccionarUrgencia('Media');
+  const minDT = obtenerFechaMinima(rep.fecha);
+  const inputLlegada = document.getElementById('adminLlegada');
+  inputLlegada.min = minDT;
+  inputLlegada.value = minDT;
+  document.getElementById('modalAdmin').style.display = 'flex';
+}
+
+document.getElementById('formAdmin').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const id = document.getElementById('adminIdReporte').value;
+  const reportes = obtenerReportes();
+  const rep = reportes.find(r => r.id === id);
+  if (rep) {
+    rep.etapa = 'Taller';
+    rep.urgencia = document.getElementById('adminUrgencia').value;
+    rep.llegada = document.getElementById('adminLlegada').value;
+    guardarReportes(reportes);
+  }
+  cerrarModal('modalAdmin');
+  this.reset();
+  renderizarTodo();
+  mostrarToast('✅ Reporte enviado al Taller');
+});
+
+// --- MODAL TALLER (SIN NINGUNA OPCIÓN PRESELECCIONADA) ---
+function abrirTaller(id) {
+  const rep = obtenerReportes().find(r => r.id === id);
+  if (!rep) return;
+
+  document.getElementById('tallerIdReporte').value = id;
+  document.getElementById('tallerModalInfo').textContent =
+    `${formatearUnidadTexto(rep.motora, rep.pat_motora)} • Seleccioná Realizado o No realizado en cada falla.`;
+
+  seleccionTaller = {};
+  const listaDiv = document.getElementById('tallerListaFallas');
+  listaDiv.innerHTML = '';
+
+  rep.fallas.forEach((f, idx) => {
+    seleccionTaller[idx] = null;
+    listaDiv.innerHTML += `
+      <div class="taller-falla-item" id="taller-item-${idx}">
+        <div class="taller-falla-text">
+          <strong>${idx + 1}. ${escaparHTML(f.tipo)}</strong>
+          ${f.detalle ? `<small>${escaparHTML(f.detalle)}</small>` : ''}
+        </div>
+        <div class="estado-toggle">
+          <button type="button" class="toggle-opt" id="opt-si-${idx}" onclick="marcarFallaTaller(${idx}, 'si')">✔ Realizado</button>
+          <button type="button" class="toggle-opt" id="opt-no-${idx}" onclick="marcarFallaTaller(${idx}, 'no')">✕ No realizado</button>
+        </div>
+      </div>
+    `;
+  });
+
+  const minDT = obtenerFechaMinima(rep.fecha);
+  const fechaInput = document.getElementById('tallerFecha');
+  if (minDT) {
+    const minFecha = minDT.split('T')[0];
+    fechaInput.min = minFecha;
+    fechaInput.value = minFecha;
+  }
+
+  actualizarResumenTaller(rep.fallas.length);
+  document.getElementById('modalTaller').style.display = 'flex';
+}
+
+function marcarFallaTaller(idx, estado) {
+  seleccionTaller[idx] = estado;
+  document.getElementById(`opt-si-${idx}`).classList.toggle('sel-si', estado === 'si');
+  document.getElementById(`opt-no-${idx}`).classList.toggle('sel-no', estado === 'no');
+  document.getElementById(`taller-item-${idx}`).classList.remove('sin-elegir');
+  actualizarResumenTaller(Object.keys(seleccionTaller).length);
+}
+
+function actualizarResumenTaller(total) {
+  let si = 0, no = 0, sinElegir = 0;
+  Object.values(seleccionTaller).forEach(v => {
+    if (v === 'si') si++;
+    else if (v === 'no') no++;
+    else sinElegir++;
+  });
+
+  const box = document.getElementById('resumenCierreTaller');
+  if (sinElegir > 0) {
+    box.classList.add('alerta-faltante');
+    box.innerHTML = `<strong>Pendiente de selección:</strong> Faltan definir <strong>${sinElegir}</strong> de ${total} falla(s). Elegí <em>Realizado</em> o <em>No realizado</em> en cada una.`;
+    return;
+  }
+
+  box.classList.remove('alerta-faltante');
+  if (si === total) {
+    box.innerHTML = `<strong>Resultado:</strong> Los ${si} trabajo(s) quedarán <strong>Confirmados</strong> en Base de Datos (verde) y se cierra el reporte.`;
+  } else if (no === total) {
+    box.innerHTML = `<strong>Resultado:</strong> Los ${no} trabajo(s) quedarán como <strong>No realizados</strong> en Base de Datos (naranja) y volverán como reingreso a <strong>Admin</strong>.`;
+  } else {
+    box.innerHTML = `<strong>Resultado:</strong> ${si} trabajo(s) <strong>Confirmados</strong> (verde) • ${no} trabajo(s) <strong>No realizados</strong> (naranja) que volverán como reingreso a <strong>Admin</strong>.`;
+  }
+}
+
+document.getElementById('formTaller').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const faltantes = Object.entries(seleccionTaller).filter(([, v]) => v === null);
+  if (faltantes.length > 0) {
+    faltantes.forEach(([idx]) => {
+      document.getElementById(`taller-item-${idx}`).classList.add('sin-elegir');
+    });
+    mostrarToast('⚠️ Seleccioná Realizado o No realizado en todas las fallas');
+    return;
+  }
+
+  const id = document.getElementById('tallerIdReporte').value;
+  const fechaEntrega = document.getElementById('tallerFecha').value;
+  const obs = document.getElementById('tallerObs').value.trim();
+
+  const reportes = obtenerReportes();
+  const idxRep = reportes.findIndex(r => r.id === id);
+  if (idxRep === -1) return;
+
+  const original = reportes[idxRep];
+  const fallasHechas = [];
+  const fallasNoHechas = [];
+
+  original.fallas.forEach((f, i) => {
+    if (seleccionTaller[i] === 'si') fallasHechas.push(f);
+    else fallasNoHechas.push(f);
+  });
+
+  if (fallasHechas.length > 0) {
+    original.fallas = fallasHechas;
+    original.etapa = 'Finalizado';
+    original.estado_trabajo = 'Confirmado';
+    original.fecha_entrega = fechaEntrega;
+    original.observaciones = obs;
+  } else {
+    original.etapa = 'Cerrado (Sin resolver)';
+    original.estado_trabajo = 'No realizado';
+    original.fecha_entrega = fechaEntrega;
+    original.observaciones = obs;
+  }
+
+  if (fallasNoHechas.length > 0) {
+    if (fallasHechas.length > 0) {
+      reportes.push({
+        id: 'REP-NR-' + Date.now(),
+        fecha: original.fecha,
+        etapa: 'Cerrado (Parcial)',
+        esReingreso: original.esReingreso,
+        motora: original.motora,
+        pat_motora: original.pat_motora,
+        remolcada: original.remolcada,
+        pat_remolcada: original.pat_remolcada,
+        fallas: fallasNoHechas,
+        descripcion: original.descripcion,
+        asistencia: original.asistencia,
+        urgencia: original.urgencia,
+        llegada: original.llegada,
+        fecha_entrega: fechaEntrega,
+        estado_trabajo: 'No realizado',
+        observaciones: obs
+      });
+    }
+
+    reportes.push({
+      id: 'REP-REING-' + (Date.now() + 1),
+      fecha: getHoraArgentina(),
+      etapa: 'Administración',
+      esReingreso: true,
+      motora: original.motora,
+      pat_motora: original.pat_motora,
+      remolcada: original.remolcada,
+      pat_remolcada: original.pat_remolcada,
+      fallas: fallasNoHechas,
+      descripcion: `Reingreso pendiente de taller. Obs. mecánico: ${obs}`,
+      asistencia: false,
+      urgencia: '',
+      llegada: '',
+      fecha_entrega: '',
+      estado_trabajo: 'No confirmado',
+      observaciones: ''
+    });
+  }
+
+  guardarReportes(reportes);
+  cerrarModal('modalTaller');
+  this.reset();
+  renderizarTodo();
+
+  if (fallasHechas.length > 0 && fallasNoHechas.length > 0) {
+    mostrarToast(`✅ ${fallasHechas.length} confirmada(s) y ${fallasNoHechas.length} reenviada(s) a Admin`);
+  } else if (fallasNoHechas.length > 0) {
+    mostrarToast(`↩ ${fallasNoHechas.length} falla(s) reenviadas a Admin`);
+  } else {
+    mostrarToast('✅ Todos los trabajos confirmados en Base de Datos');
+  }
+});
+
+function cerrarModal(idModal) {
+  document.getElementById(idModal).style.display = 'none';
+}
+
+// --- EXPORTAR PDF PROFESIONAL (A4 HORIZONTAL) ---
+function descargarPDF() {
+  const registros = obtenerRegistrosFiltradosBD();
+  if (registros.length === 0) { alert('No hay registros para exportar.'); return; }
+
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    alert('No se pudo cargar la librería PDF. Verificá tu conexión a internet.');
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+
+  doc.setFillColor(198, 40, 40);
+  doc.rect(0, 0, pageW, 3, 'F');
+  doc.setFillColor(22, 34, 74);
+  doc.rect(0, 3, pageW, 21, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
+  doc.text('TRANSPORTE LAVALLE SRL', 12, 13);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(210, 224, 245);
+  doc.text('Base de Datos — Control y Mantenimiento de Flota', 12, 19.5);
+
+  const etiquetaFiltro = filtroBD === 'todos' ? 'Todos los registros' : filtroBD;
+  doc.setFontSize(8.5);
+  doc.text(`Emitido: ${getHoraArgentina()} hs`, pageW - 12, 12.5, { align: 'right' });
+  doc.text(`Vista: ${etiquetaFiltro} (${registros.length})`, pageW - 12, 18.5, { align: 'right' });
+
+  const estadosPorFila = registros.map(r => normalizarEstado(r.estado_trabajo));
+
+  const filas = registros.map(r => {
+    const fallasTxt = (r.fallas || []).map((f, i) => `${i + 1}. ${f.tipo}${f.detalle ? ' - ' + f.detalle : ''}`).join('\n');
+    const notaExtra = (r.asistencia ? '[ASISTENCIA EN EL LUGAR]\n' : '') + fallasTxt + (r.descripcion ? `\nNota: ${r.descripcion}` : '');
+    const estadoTxt = normalizarEstado(r.estado_trabajo);
+    const obsEntrega = [
+      r.fecha_entrega ? `Entrega: ${formatearFechaCorta(r.fecha_entrega)}` : '',
+      r.observaciones || ''
+    ].filter(Boolean).join('\n');
+
+    return [
+      r.fecha || '-',
+      r.etapa + (r.esReingreso ? '\n(Reingreso)' : ''),
+      formatearUnidadTexto(r.motora, r.pat_motora),
+      formatearUnidadTexto(r.remolcada, r.pat_remolcada),
+      notaExtra,
+      formatearLlegada(r.llegada),
+      r.urgencia || '-',
+      estadoTxt,
+      obsEntrega || '-'
+    ];
+  });
+
+  doc.autoTable({
+    startY: 29,
+    margin: { left: 10, right: 10, bottom: 14 },
+    head: [[
+      'Fecha / Hora', 'Etapa', 'U. Motora (Móvil)', 'U. Remolcada (Móvil)',
+      'Fallas y Detalle', 'Llegada Taller', 'Urgencia', 'Estado', 'Entrega / Obs. Taller'
+    ]],
+    body: filas,
+    theme: 'grid',
+    styles: {
+      font: 'helvetica',
+      fontSize: 8,
+      cellPadding: 2.8,
+      lineColor: [203, 213, 225],
+      lineWidth: 0.2,
+      textColor: [30, 41, 59],
+      valign: 'top',
+      overflow: 'linebreak'
+    },
+    headStyles: {
+      fillColor: [27, 42, 78],
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      halign: 'left',
+      fontSize: 8.2
+    },
+    columnStyles: {
+      0: { cellWidth: 23 },
+      1: { cellWidth: 22 },
+      2: { cellWidth: 29, fontStyle: 'bold' },
+      3: { cellWidth: 29 },
+      4: { cellWidth: 60 },
+      5: { cellWidth: 24 },
+      6: { cellWidth: 19, halign: 'center', fontStyle: 'bold' },
+      7: { cellWidth: 24, halign: 'center', fontStyle: 'bold' },
+      8: { cellWidth: 47 }
+    },
+    didParseCell: function(data) {
+      if (data.section === 'body') {
+        const estFila = estadosPorFila[data.row.index];
+        if (estFila === 'Confirmado') data.cell.styles.fillColor = [236, 253, 245];
+        else if (estFila === 'No realizado') data.cell.styles.fillColor = [255, 247, 237];
+        else data.cell.styles.fillColor = [254, 242, 242];
+
+        if (data.column.index === 6) {
+          const val = data.cell.raw;
+          if (val === 'Media') {
+            data.cell.styles.fillColor = [254, 240, 138];
+            data.cell.styles.textColor = [133, 77, 14];
+          } else if (val === 'Alta') {
+            data.cell.styles.fillColor = [254, 215, 170];
+            data.cell.styles.textColor = [154, 52, 18];
+          } else if (val === 'Urgente') {
+            data.cell.styles.fillColor = [254, 202, 202];
+            data.cell.styles.textColor = [153, 27, 27];
+          }
+        }
+        if (data.column.index === 7) {
+          const val = data.cell.raw;
+          if (val === 'Confirmado') {
+            data.cell.styles.fillColor = [220, 252, 231];
+            data.cell.styles.textColor = [22, 101, 52];
+          } else if (val === 'No realizado') {
+            data.cell.styles.fillColor = [254, 215, 170];
+            data.cell.styles.textColor = [154, 52, 18];
+          } else {
+            data.cell.styles.fillColor = [254, 226, 226];
+            data.cell.styles.textColor = [153, 27, 27];
+          }
+        }
+      }
+    },
+    didDrawPage: function(data) {
+      const totalPages = doc.internal.getNumberOfPages();
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(
+        `Transporte Lavalle SRL — Página ${data.pageNumber} de ${totalPages}`,
+        pageW / 2,
+        doc.internal.pageSize.getHeight() - 6,
+        { align: 'center' }
+      );
+    }
+  });
+
+  doc.save(`TransporteLavalle_BaseDatos_${new Date().toISOString().slice(0, 10)}.pdf`);
+  mostrarToast('📄 PDF generado correctamente');
+}
+
+// --- EXPORTAR EXCEL (.XLSX) CON CUADRÍCULAS, TÍTULOS Y COLORES ---
+async function descargarExcel() {
+  const registros = obtenerRegistrosFiltradosBD();
+  if (registros.length === 0) { alert('No hay registros para exportar.'); return; }
+
+  if (!window.ExcelJS) {
+    descargarExcelRespaldo(registros);
+    return;
+  }
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Transporte Lavalle SRL';
+  workbook.created = new Date();
+
+  const ws = workbook.addWorksheet('Base de Datos', {
+    views: [{ showGridLines: true, state: 'frozen', ySplit: 4 }],
+    pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+  });
+
+  ws.mergeCells('A1:J1');
+  const titleCell = ws.getCell('A1');
+  titleCell.value = 'TRANSPORTE LAVALLE SRL — BASE DE DATOS DE MANTENIMIENTO';
+  titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16224A' } };
+  titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  ws.getRow(1).height = 28;
+
+  ws.mergeCells('A2:J2');
+  const subCell = ws.getCell('A2');
+  const etiquetaFiltro = filtroBD === 'todos' ? 'Todos los registros' : filtroBD;
+  subCell.value = `Emitido: ${getHoraArgentina()} hs | Filtro aplicado: ${etiquetaFiltro} | Total de registros: ${registros.length}`;
+  subCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF334155' } };
+  subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+  subCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  subCell.border = { bottom: { style: 'medium', color: { argb: 'FFC62828' } } };
+  ws.getRow(2).height = 20;
+
+  ws.getRow(3).height = 8;
+
+  const headers = [
+    'Fecha / Hora', 'Etapa', 'U. Motora (Móvil)', 'U. Remolcada (Móvil)',
+    'Fallas Reportadas', 'Nota', 'Llegada Taller',
+    'Urgencia', 'Estado Trabajo', 'Entrega / Obs. Taller'
+  ];
+  const headerRow = ws.getRow(4);
+  headerRow.values = headers;
+  headerRow.height = 24;
+
+  const thinBorder = {
+    top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+    left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+    bottom: { style: 'thin', color: { argb: 'FF94A3B8' } },
+    right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+  };
+
+  headerRow.eachCell(cell => {
+    cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B2A4E' } };
+    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    cell.border = thinBorder;
+  });
+
+  ws.autoFilter = 'A4:J4';
+
+  ws.columns = [
+    { width: 18 }, { width: 18 }, { width: 28 }, { width: 28 },
+    { width: 38 }, { width: 26 }, { width: 20 }, { width: 13 },
+    { width: 16 }, { width: 32 }
+  ];
+
+  registros.forEach(r => {
+    const fallasTxt = (r.fallas || []).map((f, i) => `${i + 1}. ${f.tipo}${f.detalle ? ` (${f.detalle})` : ''}`).join('\n');
+    const notaTxt = (r.asistencia ? '🚨 ASISTENCIA EN EL LUGAR\n' : '') + (r.descripcion || '-');
+    const estadoTxt = normalizarEstado(r.estado_trabajo);
+    const entregaObs = [
+      r.fecha_entrega ? `Entrega: ${formatearFechaCorta(r.fecha_entrega)}` : '',
+      r.observaciones || ''
+    ].filter(Boolean).join('\n') || '-';
+
+    const row = ws.addRow([
+      r.fecha || '-',
+      r.etapa + (r.esReingreso ? ' (Reingreso)' : ''),
+      formatearUnidadTexto(r.motora, r.pat_motora),
+      formatearUnidadTexto(r.remolcada, r.pat_remolcada),
+      fallasTxt,
+      notaTxt,
+      formatearLlegada(r.llegada),
+      r.urgencia || '-',
+      estadoTxt,
+      entregaObs
+    ]);
+
+    let rowFill = 'FFFEF2F2';
+    if (estadoTxt === 'Confirmado') rowFill = 'FFECFDF5';
+    else if (estadoTxt === 'No realizado') rowFill = 'FFFFF7ED';
+
+    row.eachCell((cell, colNum) => {
+      cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF0F172A' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowFill } };
+      cell.alignment = { vertical: 'top', horizontal: (colNum === 8 || colNum === 9) ? 'center' : 'left', wrapText: true };
+      cell.border = thinBorder;
+    });
+
+    row.getCell(3).font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF9A3412' } };
+    if (r.remolcada !== 'Ninguna') {
+      row.getCell(4).font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF9A3412' } };
+    }
+
+    const urgCell = row.getCell(8);
+    if (r.urgencia === 'Media') {
+      urgCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF08A' } };
+      urgCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF854D0E' } };
+    } else if (r.urgencia === 'Alta') {
+      urgCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFED7AA' } };
+      urgCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF9A3412' } };
+    } else if (r.urgencia === 'Urgente') {
+      urgCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFECACA' } };
+      urgCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF991B1B' } };
+    }
+
+    const estCell = row.getCell(9);
+    if (estadoTxt === 'Confirmado') {
+      estCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+      estCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF166534' } };
+    } else if (estadoTxt === 'No realizado') {
+      estCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFED7AA' } };
+      estCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF9A3412' } };
+    } else {
+      estCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
+      estCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF991B1B' } };
+    }
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `TransporteLavalle_BaseDatos_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  link.click();
+  mostrarToast('📊 Excel (.xlsx) generado con formato y colores');
+}
+
+function descargarExcelRespaldo(registros) {
+  let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>
+  table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+  th { background: #1B2A4E; color: #FFFFFF; border: 1px solid #94A3B8; padding: 8px; }
+  td { border: 1px solid #94A3B8; padding: 6px; vertical-align: top; }
+  </style></head><body><table>
+  <tr><th colspan="9" style="background:#16224A; font-size:14pt; text-align:left;">TRANSPORTE LAVALLE SRL - BASE DE DATOS (${getHoraArgentina()})</th></tr>
+  <tr><th>Fecha / Hora</th><th>Etapa</th><th>U. Motora (Móvil)</th><th>U. Remolcada (Móvil)</th><th>Fallas</th><th>Nota</th><th>Llegada Taller</th><th>Urgencia</th><th>Estado / Obs.</th></tr>`;
+  registros.forEach(r => {
+    const est = normalizarEstado(r.estado_trabajo);
+    const bgRow = est === 'Confirmado' ? '#ECFDF5' : est === 'No realizado' ? '#FFF7ED' : '#FEF2F2';
+    const bgUrg = r.urgencia === 'Media' ? '#FEF08A' : r.urgencia === 'Alta' ? '#FED7AA' : r.urgencia === 'Urgente' ? '#FECACA' : bgRow;
+    const fallasTxt = (r.fallas || []).map((f, i) => `${i + 1}. ${f.tipo}${f.detalle ? ` (${f.detalle})` : ''}`).join('<br>');
+    html += `<tr style="background:${bgRow};">
+      <td>${escaparHTML(r.fecha)}</td>
+      <td>${escaparHTML(r.etapa)}</td>
+      <td><strong>${escaparHTML(formatearUnidadTexto(r.motora, r.pat_motora))}</strong></td>
+      <td>${escaparHTML(formatearUnidadTexto(r.remolcada, r.pat_remolcada))}</td>
+      <td>${fallasTxt}</td>
+      <td>${escaparHTML(r.descripcion || '-')}</td>
+      <td>${escaparHTML(formatearLlegada(r.llegada))}</td>
+      <td style="background:${bgUrg}; font-weight:bold;">${escaparHTML(r.urgencia || '-')}</td>
+      <td><strong>${escaparHTML(est)}</strong><br>${escaparHTML(r.observaciones || '')}</td>
+    </tr>`;
+  });
+  html += '</table></body></html>';
+  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `TransporteLavalle_BaseDatos_${new Date().toISOString().slice(0, 10)}.xls`;
+  link.click();
+}
+
+function limpiarBaseDatos() {
+  if (confirm('⚠️ ¿Deseás eliminar todos los registros de la base de datos?')) {
+    const pass = prompt('Confirmá con la contraseña de Base de datos:');
+    if (pass && pass.trim().toLowerCase() === PASSWORDS.base) {
+      guardarReportes([]);
+      renderizarTodo();
+      mostrarToast('🗑 Base de datos limpiada');
+    } else {
+      alert('Contraseña incorrecta o cancelado.');
+    }
+  }
+}
+
+// Inicialización
+inicializarBloquesFallas();
+actualizarContadores();
+</script>
+</body>
+</html>
