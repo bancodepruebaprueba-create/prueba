@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beauty Lounge — Estética & Bienestar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #FFF5F7;
+      --bg-soft: #FCEBF0;
+      --bg-card: #FFFFFF;
+      --pink-100: #FDE4EC;
+      --pink-200: #F9CAD9;
+      --pink-300: #F2A6BE;
+      --pink-400: #E37EA0;
+      --pink-500: #C85C82;
+      --pink-600: #A54367;
+      --rose-gold: #C69378;
+      --text-main: #4A2836;
+      --text-muted: #865E6E;
+      --border: #F4D5DF;
+      --success-bg: #EAF8F0;
+      --success-text: #1F7A4C;
+      --warn-bg: #FFF4E5;
+      --warn-text: #9A5B13;
+      --danger-bg: #FDECEC;
+      --danger-text: #B83244;
+      --shadow: 0 10px 30px rgba(200, 92, 130, 0.09);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #FDE8EF 0%, var(--bg-main) 45%, #FFF9FA 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.2px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 245, 247, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-300), var(--pink-500));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(200, 92, 130, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 26px;
+      line-height: 1.05;
+      color: var(--text-main);
+    }
+
+    .brand span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: var(--pink-500);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Test Clock Bar */
+    .clock-bar {
+      background: linear-gradient(90deg, var(--pink-100), #FFF0F5);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      font-size: 13px;
+    }
+
+    .clock-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .clock-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(200, 92, 130, 0.26);
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-soft {
+      background: var(--pink-100);
+      color: var(--pink-600);
+      border: 1px solid var(--pink-200);
+    }
+
+    .btn-soft:hover { background: var(--pink-200); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color: var(--pink-400); color: var(--pink-600); }
+
+    .btn-active {
+      background: var(--text-main);
+      color: #fff;
+    }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #F6C5CB; }
+    .btn-danger:hover { background: #FAD7DB; }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 22px auto 50px;
+      padding: 0 20px;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .split-layout.active-split {
+      grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.15fr);
+    }
+
+    @media (max-width: 1050px) {
+      .split-layout.active-split { grid-template-columns: 1fr; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--pink-100);
+      color: var(--pink-600);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step-box {
+      background: #FFF9FB;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--pink-500);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-header h3 {
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .helper-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Inputs */
+    input[type="text"], input[type="date"], input[type="time"], input[type="password"], input[type="url"], select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus { border-color: var(--pink-400); }
+
+    /* Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .service-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .service-card:hover { border-color: var(--pink-300); background: #FFF7FA; }
+
+    .service-card.selected {
+      border-color: var(--pink-500);
+      background: var(--pink-100);
+      box-shadow: 0 4px 12px rgba(200, 92, 130, 0.14);
+    }
+
+    .service-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--pink-300);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: #fff;
+    }
+
+    .service-card.selected .service-check {
+      background: var(--pink-500);
+      border-color: var(--pink-500);
+    }
+
+    .service-info strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .service-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Shift Groups & Slots */
+    .shift-block {
+      margin-bottom: 14px;
+    }
+
+    .shift-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--pink-600);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 10px;
+    }
+
+    .slot-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 11px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      position: relative;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--pink-400);
+      background: #FFF4F8;
+      transform: translateY(-1px);
+    }
+
+    .slot-time {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .slot-meta {
+      display: block;
+      font-size: 11px;
+      margin-top: 3px;
+      color: var(--text-muted);
+    }
+
+    .slot-btn.available .slot-meta { color: var(--success-text); font-weight: 600; }
+
+    .slot-btn.selected-primary {
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+      border-color: var(--pink-600);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(200, 92, 130, 0.28);
+    }
+
+    .slot-btn.selected-primary .slot-time,
+    .slot-btn.selected-primary .slot-meta { color: #fff; }
+
+    .slot-btn.selected-chain {
+      background: var(--pink-100);
+      border: 2px dashed var(--pink-500);
+    }
+
+    .slot-btn.selected-chain .slot-meta { color: var(--pink-600); font-weight: 700; }
+
+    .slot-btn.blocked-anticipation {
+      background: #F9F4F6;
+      border-color: #EADCE1;
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .slot-btn.blocked-anticipation .slot-meta { color: var(--warn-text); font-weight: 600; }
+
+    .slot-btn.blocked-full {
+      background: #FDF2F4;
+      border-color: #F2D2D8;
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .slot-btn.blocked-full .slot-meta { color: var(--danger-text); font-weight: 600; }
+
+    .summary-box {
+      background: var(--pink-100);
+      border: 1px solid var(--pink-200);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .summary-chain {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid var(--pink-200);
+      color: var(--text-main);
+    }
+
+    /* Owner Panel */
+    .owner-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .shift-toggles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .shift-toggles { grid-template-columns: 1fr; }
+    }
+
+    .shift-toggle-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFF9FB;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .shift-toggle-card.on {
+      border-color: var(--pink-400);
+      background: var(--pink-100);
+    }
+
+    .switch {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #DFC8D0;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+
+    .shift-toggle-card.on .switch { background: var(--pink-500); }
+    .shift-toggle-card.on .switch::after { transform: translateX(18px); }
+
+    /* Live Alerts Feed */
+    .alerts-box {
+      background: #FFF9FB;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .alert-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff;
+      border-left: 4px solid var(--pink-400);
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .alert-item.confirmed { border-left-color: #2B9B63; }
+
+    /* Excel Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      background: var(--pink-100);
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1.5px solid var(--pink-200);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #F6E4EA;
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .excel-cell-occupied {
+      background: #FFF2F6;
+      border: 1px solid var(--pink-200);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .excel-cell-free {
+      color: #A58B95;
+      font-style: italic;
+      font-size: 12px;
+    }
+
+    /* Staff Cards */
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .staff-card {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: #FFFBFD;
+    }
+
+    .staff-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-200), var(--pink-400));
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .spec-list label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .agenda-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--pink-500);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-top: 7px;
+      font-size: 12px;
+    }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 40, 54, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      max-width: 420px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(74, 40, 54, 0.25);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--text-main);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(74, 40, 54, 0.28);
+      border-left: 4px solid var(--pink-300);
+      animation: slideIn 0.25s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">BL</div>
+        <div>
+          <h1>Beauty Lounge</h1>
+          <span>Estética &amp; Bienestar</span>
+        </div>
+      </div>
+
+      <div class="nav-actions" id="navActions">
+        <button class="btn btn-active" id="btnViewClient" onclick="setView('client')">Vista Clienta</button>
+        <button class="btn btn-soft" id="btnViewOwner" onclick="requestOwnerAccess()">Panel del Dueño 🔒</button>
+        <button class="btn btn-outline hidden" id="btnViewSplit" onclick="setView('split')">Modo Demo (Dividida)</button>
+        <button class="btn btn-danger btn-sm hidden" id="btnLockOwner" onclick="lockOwner()">Bloquear</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Test Clock Bar (to verify 1h 30m rule) -->
+  <div class="clock-bar" id="clockBar">
+    <div class="clock-inner">
+      <div>
+        <strong>Reloj del sistema:</strong>
+        <span id="currentClockLabel">--:--</span>
+        <span style="color: var(--text-muted); margin-left: 6px;">(Regla activa: mínimo <strong>1h 30m</strong> de anticipación para turnos de hoy)</span>
+      </div>
+      <div class="clock-controls">
+        <button class="btn btn-soft btn-sm" onclick="simulateTime('09:00')">Simular 09:00 hs</button>
+        <button class="btn btn-soft btn-sm" onclick="simulateTime('14:00')">Simular 14:00 hs</button>
+        <input type="time" id="customSimTime" style="width: auto; padding: 4px 10px; font-size: 12px;" onchange="simulateTime(this.value)" title="Elegir hora de prueba" />
+        <button class="btn btn-outline btn-sm" onclick="resetRealTime()">Hora real</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <div class="split-layout" id="mainLayout">
+
+      <!-- CLIENT PANEL -->
+      <section class="card" id="clientSection">
+        <div class="section-badge">✨ Reserva Online</div>
+        <h2 style="font-size: 32px; margin-bottom: 4px;">Reservá tu momento</h2>
+        <p class="helper-text">Elegí los tratamientos que querés hacerte y seleccioná tu horario de inicio. Si elegís varios servicios, reservamos automáticamente los horarios seguidos por vos.</p>
+
+        <!-- Step 1: Date & Services -->
+        <div class="step-box">
+          <div class="step-header">
+            <div class="step-num">1</div>
+            <h3>Elegí el día y tus servicios</h3>
+          </div>
+
+          <div style="max-width: 240px; margin-bottom: 14px;">
+            <label for="bookingDate" style="display:block; font-size:12px; font-weight:700; margin-bottom:5px; color:var(--pink-600);">FECHA DEL TURNO</label>
+            <input type="date" id="bookingDate" onchange="onDateChange()" />
+          </div>
+
+          <p class="helper-text">Podés tildar uno o más servicios (cada uno dura 60 minutos):</p>
+          <div class="services-grid" id="servicesGrid"></div>
+        </div>
+
+        <!-- Step 2: Time Slots -->
+        <div class="step-box">
+          <div class="step-header">
+            <div class="step-num">2</div>
+            <h3>Elegí tu horario de inicio</h3>
+          </div>
+          <p class="helper-text" id="slotInstruction">Primero seleccioná al menos un servicio arriba.</p>
+          <div id="slotsContainer"></div>
+        </div>
+
+        <!-- Step 3: Name & Confirm -->
+        <div class="step-box" id="confirmStep">
+          <div class="step-header">
+            <div class="step-num">3</div>
+            <h3>Ingresá tu nombre y confirmá</h3>
+          </div>
+
+          <div class="summary-box hidden" id="selectionSummary"></div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <label for="clientName" style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">TU NOMBRE Y APELLIDO *</label>
+              <input type="text" id="clientName" placeholder="Ej: Martina Gómez" />
+            </div>
+            <div>
+              <label for="clientPhone" style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">WHATSAPP (OPCIONAL)</label>
+              <input type="text" id="clientPhone" placeholder="Ej: 381 555-1234" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary" style="width:100%; justify-content:center; padding:13px;" id="btnConfirmBooking" onclick="confirmBooking()" disabled>
+            Confirmar y bloquear mi turno ✨
+          </button>
+          <p class="helper-text mt-2" style="margin-bottom:0; text-align:center;">
+            🔒 Una vez confirmado, el turno queda reservado a tu nombre y nadie más podrá tomarlo ni cancelarlo.
+          </p>
+        </div>
+      </section>
+
+      <!-- OWNER PANEL -->
+      <section class="card hidden" id="ownerSection">
+        <div class="flex-between">
+          <div>
+            <div class="section-badge">👑 Panel del Dueño — Tiempo Real</div>
+            <h2 style="font-size: 30px;">Gestión Beauty Lounge</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-soft btn-sm" id="btnSoundToggle" onclick="toggleSound()">🔔 Sonido: ON</button>
+            <button class="btn btn-outline btn-sm" onclick="copyClientLink()">🔗 Copiar link clienta</button>
+            <button class="btn btn-primary btn-sm" onclick="exportCSV()">📥 Descargar Excel (.csv)</button>
+          </div>
+        </div>
+
+        <!-- Live Alerts -->
+        <div class="mt-3">
+          <div class="flex-between" style="margin-bottom: 6px;">
+            <strong style="font-size: 13px; color: var(--pink-600);">⚡ Alertas en vivo</strong>
+            <button class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:11px;" onclick="clearAlerts()">Limpiar</button>
+          </div>
+          <div class="alerts-box" id="alertsFeed">
+            <div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:10px;">
+              Cuando una clienta toque un horario o confirme un turno, te aparecerá acá al instante.
+            </div>
+          </div>
+        </div>
+
+        <!-- Shift Toggles -->
+        <div style="margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--pink-600);">
+          🕒 Habilitar / Deshabilitar Turnos del Día
+        </div>
+        <div class="shift-toggles" id="shiftToggles"></div>
+
+        <!-- Owner Tabs -->
+        <div class="owner-tabs">
+          <button class="btn btn-active btn-sm" id="tabExcel" onclick="setOwnerTab('excel')">📊 Planilla Excel (Grilla)</button>
+          <button class="btn btn-outline btn-sm" id="tabList" onclick="setOwnerTab('list')">📋 Listado de Reservas</button>
+          <button class="btn btn-outline btn-sm" id="tabStaff" onclick="setOwnerTab('staff')">👩‍🎨 Empleadas (3) y Especialidades</button>
+          <button class="btn btn-outline btn-sm" id="tabSync" onclick="setOwnerTab('sync')">🔌 Conexión Excel / Sheets</button>
+        </div>
+
+        <!-- Filter Bar for Excel & List -->
+        <div class="flex-between" id="ownerFilterBar" style="margin-bottom: 12px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; font-weight:700;">Ver fecha:</span>
+            <input type="date" id="ownerDate" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="syncOwnerDate()" />
+            <select id="ownerShiftFilter" style="width:auto; padding:6px 10px; font-size:12.5px;" onchange="renderOwnerViews()">
+              <option value="all">Todos los turnos</option>
+              <option value="manana">Solo Mañana (09 a 12)</option>
+              <option value="tarde">Solo Tarde (13 a 17)</option>
+              <option value="noche">Solo Noche (18 a 21)</option>
+            </select>
+          </div>
+          <span id="ownerStats" style="font-size:12px; font-weight:600; color:var(--pink-600);"></span>
+        </div>
+
+        <!-- Tab 1: Excel Grid -->
+        <div id="ownerTabExcel">
+          <div class="table-wrap" id="excelGridContainer"></div>
+        </div>
+
+        <!-- Tab 2: List of Bookings -->
+        <div id="ownerTabList" class="hidden">
+          <div class="table-wrap" id="bookingsListContainer"></div>
+        </div>
+
+        <!-- Tab 3: Staff & Specialties -->
+        <div id="ownerTabStaff" class="hidden">
+          <p class="helper-text">
+            Tildá en qué servicios es especialista cada empleada. La aplicación asignará automáticamente los turnos según disponibilidad y especialidad.
+          </p>
+          <div class="staff-grid" id="staffContainer"></div>
+        </div>
+
+        <!-- Tab 4: Google Sheets / Webhook Sync -->
+        <div id="ownerTabSync" class="hidden">
+          <div class="step-box" style="margin-bottom:0;">
+            <h3 style="font-size:22px; margin-bottom:6px;">Conexión en tiempo real con Excel / Google Sheets</h3>
+            <p class="helper-text">
+              Pegá acá la URL de tu Webhook (Apps Script de Google Sheets, Make, Zapier o n8n). Cada vez que una clienta toque un horario o confirme un turno, se enviarán los datos automáticamente en formato JSON.
+            </p>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">URL DEL WEBHOOK</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="url" id="webhookUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;" />
+              <button class="btn btn-primary btn-sm" onclick="saveWebhook()">Guardar</button>
+            </div>
+            <p class="helper-text mt-2" id="webhookStatus" style="margin-bottom:0;"></p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Password Modal -->
+  <div class="modal-backdrop" id="passwordModal">
+    <div class="modal">
+      <div class="section-badge">🔒 Acceso Restringido</div>
+      <h2 style="font-size: 28px; margin-bottom: 6px;">Panel del Dueño</h2>
+      <p class="helper-text">Ingresá la contraseña para administrar turnos, empleadas y la planilla Excel.</p>
+      <input type="password" id="ownerPasswordInput" placeholder="Contraseña..." onkeydown="if(event.key==='Enter') verifyOwnerPassword()" />
+      <p id="passwordError" style="color: var(--danger-text); font-size: 12.5px; margin-top: 6px; display:none;">Contraseña incorrecta. Probá nuevamente.</p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-outline" onclick="closePasswordModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="verifyOwnerPassword()">Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    /* ============================================================
+       CONFIGURACIÓN Y ESTADO INICIAL — BEAUTY LOUNGE
+    ============================================================ */
+    const OWNER_PASSWORD = 'emita';
+    const MIN_ANTICIPATION_MINUTES = 90; // 1 hora y 30 minutos
+    const STORAGE_KEY = 'beauty_lounge_state_v3';
+
+    const SERVICES = [
+      { id: 'manicuria', name: 'Manicuría & Semipermanente', duration: 60, price: '$18.000', icon: '💅' },
+      { id: 'facial', name: 'Limpieza Facial Profunda', duration: 60, price: '$26.000', icon: '🧖‍♀️' },
+      { id: 'pestanas', name: 'Lifting de Pestañas & Cejas', duration: 60, price: '$22.000', icon: '✨' },
+      { id: 'masaje', name: 'Masaje Relajante Spa', duration: 60, price: '$28.000', icon: '🌸' },
+      { id: 'pedicuria', name: 'Pedicuría Spa', duration: 60, price: '$20.000', icon: '🦶' },
+      { id: 'depilacion', name: 'Depilación / Perfilado', duration: 60, price: '$16.000', icon: '🎀' }
+    ];
+
+    const SHIFTS = [
+      { id: 'manana', label: 'Turno Mañana', icon: '☀️', hours: [9, 10, 11, 12] },
+      { id: 'tarde', label: 'Turno Tarde', icon: '🌷', hours: [13, 14, 15, 16, 17] },
+      { id: 'noche', label: 'Turno Noche', icon: '🌙', hours: [18, 19, 20, 21] }
+    ];
+
+    const DEFAULT_STATE = {
+      shiftsEnabled: { manana: true, tarde: true, noche: true },
+      staff: [
+        { id: 'emp1', name: 'Sofía', specialties: SERVICES.map(s => s.id) },
+        { id: 'emp2', name: 'Valentina', specialties: SERVICES.map(s => s.id) },
+        { id: 'emp3', name: 'Camila', specialties: SERVICES.map(s => s.id) }
+      ],
+      bookings: [], // { id, groupId, date, hour, serviceId, staffId, clientName, clientPhone, stepIndex, totalSteps, createdAt }
+      alerts: [],   // { id, type, text, time }
+      webhookUrl: ''
+    };
+
+    let state = loadState();
+    let ownerUnlocked = false;
+    let currentView = 'client'; // 'client' | 'owner' | 'split'
+    let currentOwnerTab = 'excel';
+    let soundEnabled = true;
+
+    // Client selection state
+    let selectedDate = getTodayStr();
+    let selectedServices = []; // array of service IDs in selection order
+    let selectedStartHour = null;
+    let simulatedMinutes = null; // null = real clock, or minutes since 00:00
+
+    // Real-time sync across tabs
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('beauty_lounge_sync') : null;
+    if (channel) {
+      channel.onmessage = (e) => {
+        if (e.data && e.data.type === 'STATE_UPDATED') {
+          state = loadState();
+          renderAll();
+          if (e.data.alertText && ownerUnlocked) {
+            playSoftChime();
+            showToast(e.data.alertText);
+          }
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        renderAll();
+      }
+    });
+
+    /* ============================================================
+       PERSISTENCIA Y UTILIDADES
+    ============================================================ */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          shiftsEnabled: { ...DEFAULT_STATE.shiftsEnabled, ...(parsed.shiftsEnabled || {}) },
+          staff: parsed.staff && parsed.staff.length === 3 ? parsed.staff : structuredClone(DEFAULT_STATE.staff),
+          bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+          alerts: Array.isArray(parsed.alerts) ? parsed.alerts : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(alertText = null) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (channel) channel.postMessage({ type: 'STATE_UPDATED', alertText });
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatHour(h) {
+      return `${String(h).padStart(2, '0')}:00`;
+    }
+
+    function getCurrentMinutesOfDay() {
+      if (simulatedMinutes !== null) return simulatedMinutes;
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function formatMinutes(totalMin) {
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} hs`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getShiftForHour(hour) {
+      return SHIFTS.find(s => s.hours.includes(hour));
+    }
+
+    function getServiceById(id) {
+      return SERVICES.find(s => s.id === id);
+    }
+
+    function getStaffById(id) {
+      return state.staff.find(s => s.id === id);
+    }
+
+    /* ============================================================
+       RELOJ DE PRUEBA Y REGLA DE 1H 30M
+    ============================================================ */
+    function updateClockLabel() {
+      const mins = getCurrentMinutesOfDay();
+      const tag = simulatedMinutes !== null ? ' (Simulado)' : ' (Real)';
+      document.getElementById('currentClockLabel').textContent = formatMinutes(mins) + tag;
+    }
+
+    function simulateTime(hhmm) {
+      if (!hhmm) return;
+      const [h, m] = hhmm.split(':').map(Number);
+      simulatedMinutes = h * 60 + m;
+      document.getElementById('customSimTime').value = hhmm;
+      selectedStartHour = null;
+      updateClockLabel();
+      renderClientSlots();
+      renderSelectionSummary();
+      showToast(`Reloj simulado en ${hhmm} hs. Los turnos de hoy con menos de 1h 30m quedaron bloqueados.`);
+    }
+
+    function resetRealTime() {
+      simulatedMinutes = null;
+      document.getElementById('customSimTime').value = '';
+      selectedStartHour = null;
+      updateClockLabel();
+      renderClientSlots();
+      renderSelectionSummary();
+    }
+
+    function isBlockedByAnticipation(dateStr, hour) {
+      const today = getTodayStr();
+      if (dateStr < today) return true;
+      if (dateStr > today) return false;
+      const nowMin = getCurrentMinutesOfDay();
+      const slotMin = hour * 60;
+      return (slotMin - nowMin) < MIN_ANTICIPATION_MINUTES;
+    }
+
+    /* ============================================================
+       LÓGICA DE ASIGNACIÓN DE EMPLEADAS Y BLOQUEO CONSECUTIVO
+    ============================================================ */
+    function getAvailableStaffFor(dateStr, hour, serviceId) {
+      const shift = getShiftForHour(hour);
+      if (!shift || !state.shiftsEnabled[shift.id]) return [];
+
+      const busyStaffIds = new Set(
+        state.bookings
+          .filter(b => b.date === dateStr && b.hour === hour)
+          .map(b => b.staffId)
+      );
+
+      // Filter staff who specialize in this service and are free at this hour
+      const candidates = state.staff.filter(emp =>
+        emp.specialties.includes(serviceId) && !busyStaffIds.has(emp.id)
+      );
+
+      // Sort by fewest bookings that day to balance workload automatically
+      candidates.sort((a, b) => {
+        const countA = state.bookings.filter(bk => bk.date === dateStr && bk.staffId === a.id).length;
+        const countB = state.bookings.filter(bk => bk.date === dateStr && bk.staffId === b.id).length;
+        return countA - countB;
+      });
+
+      return candidates;
+    }
+
+    // Checks if a chain of consecutive hours starting at startHour is completely valid
+    function evaluateChain(dateStr, startHour, serviceIds) {
+      if (!serviceIds.length) return { ok: false, reason: 'Sin servicios' };
+
+      const plan = [];
+      for (let i = 0; i < serviceIds.length; i++) {
+        const hour = startHour + i;
+        const shift = getShiftForHour(hour);
+
+        if (!shift || !state.shiftsEnabled[shift.id]) {
+          return { ok: false, reason: `Turno cerrado a las ${formatHour(hour)}` };
+        }
+        if (isBlockedByAnticipation(dateStr, hour)) {
+          return { ok: false, reason: 'Mín. 1h 30m antes' };
+        }
+
+        const freeStaff = getAvailableStaffFor(dateStr, hour, serviceIds[i]);
+        if (freeStaff.length === 0) {
+          return { ok: false, reason: i === 0 ? 'Sin cupo' : `Sin cupo a las ${formatHour(hour)}` };
+        }
+
+        plan.push({
+          hour,
+          serviceId: serviceIds[i],
+          staff: freeStaff[0],
+          stepIndex: i + 1,
+          totalSteps: serviceIds.length,
+          spotsLeft: freeStaff.length
+        });
+      }
+
+      const minSpots = Math.min(...plan.map(p => p.spotsLeft));
+      return { ok: true, plan, minSpots };
+    }
+
+    /* ============================================================
+       VISTA CLIENTA
+    ============================================================ */
+    function onDateChange() {
+      selectedDate = document.getElementById('bookingDate').value || getTodayStr();
+      document.getElementById('ownerDate').value = selectedDate;
+      selectedStartHour = null;
+      renderAll();
+    }
+
+    function toggleService(serviceId) {
+      const idx = selectedServices.indexOf(serviceId);
+      if (idx >= 0) {
+        selectedServices.splice(idx, 1);
+      } else {
+        selectedServices.push(serviceId);
+      }
+      selectedStartHour = null;
+      renderServices();
+      renderClientSlots();
+      renderSelectionSummary();
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = SERVICES.map(srv => {
+        const isSel = selectedServices.includes(srv.id);
+        const orderNum = isSel ? selectedServices.indexOf(srv.id) + 1 : '';
+        return `
+          <div class="service-card ${isSel ? 'selected' : ''}" onclick="toggleService('${srv.id}')">
+            <div class="service-check">${isSel ? orderNum : ''}</div>
+            <div class="service-info">
+              <strong>${srv.icon} ${srv.name}</strong>
+              <span>60 min · ${srv.price}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderClientSlots() {
+      const container = document.getElementById('slotsContainer');
+      const instr = document.getElementById('slotInstruction');
+
+      if (selectedServices.length === 0) {
+        instr.textContent = 'Primero elegí uno o más servicios arriba para ver los horarios disponibles.';
+        container.innerHTML = '';
+        return;
+      }
+
+      const count = selectedServices.length;
+      instr.innerHTML = count === 1
+        ? `Elegí un horario disponible para tu turno de <strong>60 minutos</strong>:`
+        : `Elegiste <strong>${count} servicios (${count} horas seguidas)</strong>. Al tocar tu hora de inicio, se reservarán y bloquearán automáticamente las <strong>${count} horas consecutivas</strong>:`;
+
+      const activeShifts = SHIFTS.filter(s => state.shiftsEnabled[s.id]);
+      if (!activeShifts.length) {
+        container.innerHTML = `<div class="summary-box">Por el momento no hay turnos habilitados para esta fecha.</div>`;
+        return;
+      }
+
+      const selectedChainHours = selectedStartHour !== null
+        ? selectedServices.map((_, idx) => selectedStartHour + idx)
+        : [];
+
+      container.innerHTML = activeShifts.map(shift => {
+        const buttonsHtml = shift.hours.map(hour => {
+          const chainIdx = selectedChainHours.indexOf(hour);
+          const isPrimary = chainIdx === 0;
+          const isChainFollow = chainIdx > 0;
+
+          if (isPrimary) {
+            return `
+              <button class="slot-btn selected-primary" onclick="selectStartHour(${hour})">
+                <span class="slot-time">${formatHour(hour)}</span>
+                <span class="slot-meta">Inicio (${chainIdx + 1}/${count})</span>
+              </button>
+            `;
+          }
+
+          if (isChainFollow) {
+            return `
+              <button class="slot-btn selected-chain" disabled>
+                <span class="slot-time">${formatHour(hour)}</span>
+                <span class="slot-meta">Auto (${chainIdx + 1}/${count})</span>
+              </button>
+            `;
+          }
+
+          if (isBlockedByAnticipation(selectedDate, hour)) {
+            return `
+              <button class="slot-btn blocked-anticipation" disabled>
+                <span class="slot-time">${formatHour(hour)}</span>
+                <span class="slot-meta">⏱ Mín. 1h 30m antes</span>
+              </button>
+            `;
+          }
+
+          const evalRes = evaluateChain(selectedDate, hour, selectedServices);
+          if (!evalRes.ok) {
+            return `
+              <button class="slot-btn blocked-full" disabled>
+                <span class="slot-time">${formatHour(hour)}</span>
+                <span class="slot-meta">🔒 ${escapeHtml(evalRes.reason)}</span>
+              </button>
+            `;
+          }
+
+          const cuposTxt = evalRes.minSpots === 1 ? '1 cupo libre' : `${evalRes.minSpots} cupos libres`;
+          return `
+            <button class="slot-btn available" onclick="selectStartHour(${hour})">
+              <span class="slot-time">${formatHour(hour)}</span>
+              <span class="slot-meta">✓ ${cuposTxt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="shift-block">
+            <div class="shift-title">${shift.icon} ${shift.label}</div>
+            <div class="slots-grid">${buttonsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectStartHour(hour) {
+      const evalRes = evaluateChain(selectedDate, hour, selectedServices);
+      if (!evalRes.ok) return;
+
+      selectedStartHour = hour;
+      renderClientSlots();
+      renderSelectionSummary();
+
+      // Notify owner immediately that someone clicked a slot!
+      const serviceNames = selectedServices.map(id => getServiceById(id).name).join(' + ');
+      const endHour = hour + selectedServices.length;
+      const msg = `👀 Una clienta apretó las ${formatHour(hour)} a ${formatHour(endHour)} (${selectedDate}) para: ${serviceNames}`;
+      pushAlert('click', msg);
+      sendWebhook('slot_selected', {
+        date: selectedDate,
+        startHour: formatHour(hour),
+        endHour: formatHour(endHour),
+        services: serviceNames
+      });
+
+      document.getElementById('clientName').focus();
+    }
+
+    function renderSelectionSummary() {
+      const box = document.getElementById('selectionSummary');
+      const btn = document.getElementById('btnConfirmBooking');
+
+      if (selectedStartHour === null || selectedServices.length === 0) {
+        box.classList.add('hidden');
+        btn.disabled = true;
+        return;
+      }
+
+      const evalRes = evaluateChain(selectedDate, selectedStartHour, selectedServices);
+      if (!evalRes.ok) {
+        box.classList.add('hidden');
+        btn.disabled = true;
+        return;
+      }
+
+      const endHour = selectedStartHour + selectedServices.length;
+      const pills = evalRes.plan.map(item => {
+        const srv = getServiceById(item.serviceId);
+        return `<span class="pill"><strong>${formatHour(item.hour)}</strong> · ${srv.icon} ${srv.name} (${item.stepIndex}/${item.totalSteps}) · <em>${item.staff.name}</em></span>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div><strong>Resumen de tu reserva (${selectedDate}):</strong> de <strong>${formatHour(selectedStartHour)}</strong> a <strong>${formatHour(endHour)}</strong></div>
+        <div class="summary-chain">${pills}</div>
+      `;
+      box.classList.remove('hidden');
+      btn.disabled = false;
+    }
+
+    function confirmBooking() {
+      const name = document.getElementById('clientName').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+
+      if (!name) {
+        showToast('Por favor ingresá tu nombre y apellido para confirmar.');
+        document.getElementById('clientName').focus();
+        return;
+      }
+      if (selectedStartHour === null || !selectedServices.length) return;
+
+      // Re-validate availability right before saving
+      const evalRes = evaluateChain(selectedDate, selectedStartHour, selectedServices);
+      if (!evalRes.ok) {
+        showToast('Ese horario acaba de ocuparse. Por favor elegí otro.');
+        selectedStartHour = null;
+        renderAll();
+        return;
+      }
+
+      const groupId = 'GRP-' + Date.now();
+      const createdAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+
+      const newRecords = evalRes.plan.map(item => ({
+        id: 'BK-' + Date.now() + '-' + item.stepIndex + '-' + Math.floor(Math.random() * 1000),
+        groupId,
+        date: selectedDate,
+        hour: item.hour,
+        serviceId: item.serviceId,
+        staffId: item.staff.id,
+        clientName: name,
+        clientPhone: phone,
+        stepIndex: item.stepIndex,
+        totalSteps: item.totalSteps,
+        createdAt
+      }));
+
+      state.bookings.push(...newRecords);
+
+      const summaryTxt = newRecords.map(r => `${formatHour(r.hour)} ${getServiceById(r.serviceId).name} (${getStaffById(r.staffId).name})`).join(' → ');
+      const alertMsg = `✅ TURNO CONFIRMADO: ${name} reservó el ${selectedDate}: ${summaryTxt}`;
+      pushAlert('confirmed', alertMsg, false);
+      saveState(alertMsg);
+
+      sendWebhook('booking_confirmed', {
+        groupId,
+        clientName: name,
+        clientPhone: phone,
+        date: selectedDate,
+        slots: newRecords.map(r => ({
+          hour: formatHour(r.hour),
+          service: getServiceById(r.serviceId).name,
+          staff: getStaffById(r.staffId).name
+        }))
+      });
+
+      // Reset client form
+      selectedServices = [];
+      selectedStartHour = null;
+      document.getElementById('clientName').value = '';
+      document.getElementById('clientPhone').value = '';
+
+      renderAll();
+      showToast(`¡Listo ${name}! Tu turno quedó confirmado y bloqueado.`);
+    }
+
+    /* ============================================================
+       ALERTAS EN VIVO Y SONIDO SUAVE
+    ============================================================ */
+    function pushAlert(type, text, shouldSave = true) {
+      const time = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.alerts.unshift({ id: Date.now() + Math.random(), type, text, time });
+      if (state.alerts.length > 35) state.alerts.pop();
+      if (shouldSave) saveState(text);
+      renderAlerts();
+      if (ownerUnlocked) {
+        playSoftChime();
+        showToast(text);
+      }
+    }
+
+    function clearAlerts() {
+      state.alerts = [];
+      saveState();
+      renderAlerts();
+    }
+
+    function renderAlerts() {
+      const feed = document.getElementById('alertsFeed');
+      if (!state.alerts.length) {
+        feed.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:10px;">Sin alertas recientes.</div>`;
+        return;
+      }
+      feed.innerHTML = state.alerts.map(a => `
+        <div class="alert-item ${a.type === 'confirmed' ? 'confirmed' : ''}">
+          <span>${escapeHtml(a.text)}</span>
+          <span style="font-size:11px; color:var(--text-muted); white-space:nowrap;">${a.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSoundToggle').textContent = soundEnabled ? '🔔 Sonido: ON' : '🔕 Sonido: OFF';
+    }
+
+    function playSoftChime() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch {}
+    }
+
+    /* ============================================================
+       PANEL DEL DUEÑO (CONTRASEÑA, TURNOS, EXCEL, EMPLEADAS)
+    ============================================================ */
+    function requestOwnerAccess() {
+      if (ownerUnlocked) {
+        setView('owner');
+        return;
+      }
+      document.getElementById('ownerPasswordInput').value = '';
+      document.getElementById('passwordError').style.display = 'none';
+      document.getElementById('passwordModal').classList.add('open');
+      setTimeout(() => document.getElementById('ownerPasswordInput').focus(), 50);
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.remove('open');
+    }
+
+    function verifyOwnerPassword() {
+      const val = document.getElementById('ownerPasswordInput').value.trim().toLowerCase();
+      if (val === OWNER_PASSWORD) {
+        ownerUnlocked = true;
+        closePasswordModal();
+        document.getElementById('btnViewOwner').textContent = 'Panel del Dueño 🔓';
+        document.getElementById('btnViewSplit').classList.remove('hidden');
+        document.getElementById('btnLockOwner').classList.remove('hidden');
+        setView('split');
+        showToast('Bienvenida al Panel del Dueño de Beauty Lounge.');
+      } else {
+        document.getElementById('passwordError').style.display = 'block';
+      }
+    }
+
+    function lockOwner() {
+      ownerUnlocked = false;
+      document.getElementById('btnViewOwner').textContent = 'Panel del Dueño 🔒';
+      document.getElementById('btnViewSplit').classList.add('hidden');
+      document.getElementById('btnLockOwner').classList.add('hidden');
+      setView('client');
+      showToast('Panel del Dueño bloqueado.');
+    }
+
+    function setView(view) {
+      if ((view === 'owner' || view === 'split') && !ownerUnlocked) {
+        requestOwnerAccess();
+        return;
+      }
+      currentView = view;
+      const clientSec = document.getElementById('clientSection');
+      const ownerSec = document.getElementById('ownerSection');
+      const layout = document.getElementById('mainLayout');
+
+      clientSec.classList.toggle('hidden', view === 'owner');
+      ownerSec.classList.toggle('hidden', view === 'client');
+      layout.classList.toggle('active-split', view === 'split');
+
+      document.getElementById('btnViewClient').className = view === 'client' ? 'btn btn-active' : 'btn btn-outline';
+      document.getElementById('btnViewOwner').className = view === 'owner' ? 'btn btn-active' : 'btn btn-soft';
+      document.getElementById('btnViewSplit').className = view === 'split' ? 'btn btn-active' : 'btn btn-outline';
+
+      renderAll();
+    }
+
+    function setOwnerTab(tab) {
+      currentOwnerTab = tab;
+      ['excel', 'list', 'staff', 'sync'].forEach(t => {
+        document.getElementById(`ownerTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).className = t === tab ? 'btn btn-active btn-sm' : 'btn btn-outline btn-sm';
+      });
+      document.getElementById('ownerFilterBar').classList.toggle('hidden', tab === 'sync');
+      renderOwnerViews();
+    }
+
+    function syncOwnerDate() {
+      selectedDate = document.getElementById('ownerDate').value || getTodayStr();
+      document.getElementById('bookingDate').value = selectedDate;
+      selectedStartHour = null;
+      renderAll();
+    }
+
+    function toggleShift(shiftId) {
+      state.shiftsEnabled[shiftId] = !state.shiftsEnabled[shiftId];
+      selectedStartHour = null;
+      saveState();
+      renderAll();
+    }
+
+    function renderShiftToggles() {
+      const wrap = document.getElementById('shiftToggles');
+      wrap.innerHTML = SHIFTS.map(sh => {
+        const isOn = state.shiftsEnabled[sh.id];
+        const range = `${formatHour(sh.hours[0])} - ${formatHour(sh.hours[sh.hours.length - 1])}`;
+        return `
+          <div class="shift-toggle-card ${isOn ? 'on' : ''}" onclick="toggleShift('${sh.id}')">
+            <div>
+              <strong style="font-size:13px; display:block;">${sh.icon} ${sh.label}</strong>
+              <span style="font-size:11.5px; color:var(--text-muted);">${range}</span>
+            </div>
+            <div class="switch"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOwnerViews() {
+      const dateStr = document.getElementById('ownerDate').value || selectedDate;
+      const shiftFilter = document.getElementById('ownerShiftFilter').value;
+
+      const dayBookings = state.bookings.filter(b => b.date === dateStr);
+      document.getElementById('ownerStats').textContent = `Total bloques ocupados hoy: ${dayBookings.length}`;
+
+      // 1. Excel Grid View (Rows = Hours, Cols = 3 Employees / Cupos)
+      const shiftsToShow = shiftFilter === 'all' ? SHIFTS : SHIFTS.filter(s => s.id === shiftFilter);
+      let rowsHtml = '';
+
+      shiftsToShow.forEach(sh => {
+        sh.hours.forEach(hour => {
+          const isOpen = state.shiftsEnabled[sh.id];
+          const cols = state.staff.map(emp => {
+            const bk = dayBookings.find(b => b.hour === hour && b.staffId === emp.id);
+            if (!bk) {
+              return `<td><span class="excel-cell-free">${isOpen ? 'Disponible' : 'Turno cerrado'}</span></td>`;
+            }
+            const srv = getServiceById(bk.serviceId);
+            const stepBadge = bk.totalSteps > 1 ? ` (${bk.stepIndex}/${bk.totalSteps})` : '';
+            return `
+              <td>
+                <div class="excel-cell-occupied">
+                  <strong style="display:block; color:var(--text-main);">${escapeHtml(bk.clientName)}</strong>
+                  <span style="font-size:11.5px; color:var(--pink-600);">${srv ? srv.icon + ' ' + srv.name : ''}${stepBadge}</span>
+                </div>
+              </td>
+            `;
+          }).join('');
+
+          rowsHtml += `
+            <tr>
+              <td style="font-weight:700; white-space:nowrap;">${formatHour(hour)}</td>
+              <td style="white-space:nowrap;">${sh.icon} ${sh.label.replace('Turno ', '')}</td>
+              ${cols}
+            </tr>
+          `;
+        });
+      });
+
+      document.getElementById('excelGridContainer').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Horario</th>
+              <th>Turno</th>
+              ${state.staff.map((e, i) => `<th>Cupo ${i + 1} · ${escapeHtml(e.name)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      // 2. Bookings List View
+      const filteredBookings = dayBookings
+        .filter(b => shiftFilter === 'all' || (getShiftForHour(b.hour)?.id === shiftFilter))
+        .sort((a, b) => a.hour - b.hour);
+
+      if (!filteredBookings.length) {
+        document.getElementById('bookingsListContainer').innerHTML =
+          `<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:13px;">No hay reservas registradas para esta fecha y turno.</div>`;
+      } else {
+        document.getElementById('bookingsListContainer').innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Clienta</th>
+                <th>Servicio</th>
+                <th>Empleada asignada</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredBookings.map(b => {
+                const srv = getServiceById(b.serviceId);
+                const emp = getStaffById(b.staffId);
+                return `
+                  <tr>
+                    <td><strong>${formatHour(b.hour)}</strong></td>
+                    <td>
+                      <strong>${escapeHtml(b.clientName)}</strong>
+                      ${b.clientPhone ? `<div style="font-size:11px; color:var(--text-muted);">${escapeHtml(b.clientPhone)}</div>` : ''}
+                    </td>
+                    <td>${srv ? srv.icon + ' ' + srv.name : ''} ${b.totalSteps > 1 ? `<span class="pill" style="padding:1px 7px; font-size:11px;">${b.stepIndex}/${b.totalSteps}</span>` : ''}</td>
+                    <td><strong>${emp ? escapeHtml(emp.name) : '-'}</strong></td>
+                    <td>
+                      <button class="btn btn-danger btn-sm" style="padding:4px 9px; font-size:11px;" onclick="cancelBookingByOwner('${b.id}')">Liberar</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // 3. Staff & Specialties View
+      renderStaffPanel(dateStr);
+
+      // 4. Webhook field
+      document.getElementById('webhookUrl').value = state.webhookUrl || '';
+    }
+
+    function cancelBookingByOwner(bookingId) {
+      if (!ownerUnlocked) return;
+      state.bookings = state.bookings.filter(b => b.id !== bookingId);
+      saveState();
+      renderAll();
+      showToast('Turno liberado desde el Panel del Dueño.');
+    }
+
+    function toggleStaffSpecialty(staffId, serviceId) {
+      const emp = getStaffById(staffId);
+      if (!emp) return;
+      const idx = emp.specialties.indexOf(serviceId);
+      if (idx >= 0) emp.specialties.splice(idx, 1);
+      else emp.specialties.push(serviceId);
+      selectedStartHour = null;
+      saveState();
+      renderAll();
+    }
+
+    function renameStaff(staffId, newName) {
+      const emp = getStaffById(staffId);
+      if (!emp || !newName.trim()) return;
+      emp.name = newName.trim();
+      saveState();
+      renderAll();
+    }
+
+    function renderStaffPanel(dateStr) {
+      const wrap = document.getElementById('staffContainer');
+      wrap.innerHTML = state.staff.map(emp => {
+        const empTasks = state.bookings
+          .filter(b => b.date === dateStr && b.staffId === emp.id)
+          .sort((a, b) => a.hour - b.hour);
+
+        const specsHtml = SERVICES.map(srv => {
+          const checked = emp.specialties.includes(srv.id) ? 'checked' : '';
+          return `
+            <label>
+              <input type="checkbox" ${checked} onchange="toggleStaffSpecialty('${emp.id}', '${srv.id}')" />
+              <span>${srv.icon} ${srv.name}</span>
+            </label>
+          `;
+        }).join('');
+
+        const agendaHtml = empTasks.length
+          ? empTasks.map(t => {
+              const srv = getServiceById(t.serviceId);
+              return `
+                <div class="agenda-item">
+                  <strong>${formatHour(t.hour)}</strong> · ${srv ? srv.name : ''}<br>
+                  <span style="color:var(--text-muted);">Clienta: ${escapeHtml(t.clientName)}</span>
+                </div>
+              `;
+            }).join('')
+          : `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Sin turnos asignados para esta fecha.</div>`;
+
+        return `
+          <div class="staff-card">
+            <div class="staff-header">
+              <div class="avatar">${escapeHtml(emp.name.charAt(0).toUpperCase())}</div>
+              <div style="flex:1;">
+                <input type="text" value="${escapeHtml(emp.name)}" onchange="renameStaff('${emp.id}', this.value)" style="padding:5px 9px; font-weight:700; font-size:14px;" />
+              </div>
+            </div>
+
+            <div style="font-size:11.5px; font-weight:700; color:var(--pink-600); text-transform:uppercase; margin-bottom:4px;">Especialidades</div>
+            <div class="spec-list">${specsHtml}</div>
+
+            <div style="font-size:11.5px; font-weight:700; color:var(--pink-600); text-transform:uppercase; margin-top:12px;">Agenda automática (${dateStr})</div>
+            <div>${agendaHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       EXCEL (.CSV), LINK CLIENTA Y WEBHOOK
+    ============================================================ */
+    function exportCSV() {
+      const dateStr = document.getElementById('ownerDate').value || selectedDate;
+      const rows = [
+        ['Fecha', 'Horario', 'Turno', 'Clienta', 'WhatsApp', 'Servicio', 'Empleada Asignada', 'Bloque']
+      ];
+
+      const list = state.bookings
+        .filter(b => b.date === dateStr)
+        .sort((a, b) => a.hour - b.hour);
+
+      list.forEach(b => {
+        const srv = getServiceById(b.serviceId);
+        const emp = getStaffById(b.staffId);
+        const sh = getShiftForHour(b.hour);
+        rows.push([
+          b.date,
+          formatHour(b.hour),
+          sh ? sh.label : '',
+          b.clientName,
+          b.clientPhone || '',
+          srv ? srv.name : '',
+          emp ? emp.name : '',
+          `${b.stepIndex}/${b.totalSteps}`
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BeautyLounge_Turnos_${dateStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilla Excel (.csv) descargada.');
+    }
+
+    function copyClientLink() {
+      const base = window.location.href.split('?')[0];
+      const clientUrl = `${base}?modo=cliente`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(clientUrl).then(() => {
+          showToast('Link exclusivo para clientas copiado al portapapeles.');
+        }).catch(() => {
+          prompt('Copiá este link para tus clientas:', clientUrl);
+        });
+      } else {
+        prompt('Copiá este link para tus clientas:', clientUrl);
+      }
+    }
+
+    function saveWebhook() {
+      state.webhookUrl = document.getElementById('webhookUrl').value.trim();
+      saveState();
+      document.getElementById('webhookStatus').textContent = state.webhookUrl
+        ? '✅ Webhook guardado. Se enviarán eventos en tiempo real.'
+        : 'Webhook desactivado.';
+      showToast('Configuración de Webhook guardada.');
+    }
+
+    function sendWebhook(eventType, payload) {
+      if (!state.webhookUrl) return;
+      fetch(state.webhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: eventType, timestamp: new Date().toISOString(), ...payload })
+      }).catch(() => {});
+    }
+
+    /* ============================================================
+       TOASTS Y RENDER GLOBAL
+    ============================================================ */
+    function showToast(msg) {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function renderAll() {
+      renderServices();
+      renderClientSlots();
+      renderSelectionSummary();
+      renderShiftToggles();
+      renderAlerts();
+      renderOwnerViews();
+    }
+
+    /* ============================================================
+       INICIALIZACIÓN
+    ============================================================ */
+    (function init() {
+      document.getElementById('bookingDate').value = selectedDate;
+      document.getElementById('ownerDate').value = selectedDate;
+
+      // Check if opened via client-only link (?modo=cliente)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('modo') === 'cliente') {
+        document.getElementById('navActions').classList.add('hidden');
+        document.getElementById('clockBar').classList.add('hidden');
+      }
+
+      updateClockLabel();
+      setInterval(() => {
+        if (simulatedMinutes === null) {
+          updateClockLabel();
+          renderClientSlots();
+        }
+      }, 30000);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
